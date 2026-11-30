@@ -21,6 +21,9 @@ ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 PLAN=0
 if [ "${1:-}" = --plan ]; then PLAN=1; shift; fi
 W=${1:-$ROOT/build/dl}
+# tools/fetch_firmware.sh cd's into $W/fw and then writes $W/all.txt: a relative WORKDIR (build/dl) broke there.
+mkdir -p "$W"
+W=$(CDPATH= cd -- "$W" && pwd)
 MODS=${GBOS_USB_MODULES:-$ROOT/usb/modules}
 
 # Module base names (as the build installs them) of the Deck drivers whose firmware matters most. A missing one means the

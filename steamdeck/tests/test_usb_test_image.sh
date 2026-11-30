@@ -34,16 +34,22 @@ mk_usb() {
   fake_kernel "$d/out/BOOTX64.EFI" "$2" "$3"
   echo mod > "$d/modules/lib/modules/$4/kernel/rtw88_8822ce.ko"
   : > "$d/modules/lib/modules/$4/modules.dep"
+  mkdir -p "$d/firmware/amdgpu"
   echo fw > "$d/firmware/rtw88/rtw8822c_fw.bin"
+  echo fw > "$d/firmware/amdgpu/vangogh_toc.bin"
   echo '#!/bin/sh' > "$d/install.sh"
   echo 'rem' > "$d/Add-gbOS-to-Windows-BootMenu.bat"
   echo hook > "$d/hook.sh"
   printf 'MODE=install\nDENSITY=200\n' > "$d/gbos.cfg"
   sh "$ROOT/kernel/module_build_id.sh" "$d/out/BOOTX64.EFI" "$d/modules/lib/modules/$4" > "$d/modules/lib/modules/$4/gbos-build-id"
 }
-report() { # FILE [UNRESOLVED]
-  printf 'rtw88_8822ce\trtw88/rtw8822c_fw.bin\trtw88/rtw8822c_fw.bin\n' > "$1"
-  [ -z "${2:-}" ] || printf 'amdgpu\tamdgpu/vangogh_missing.bin\tUNRESOLVED\n' >> "$1"
+report() { # FILE [other|deck]: an UNRESOLVED name for another chip, or for the Deck GPU
+  printf 'rtw88_8822c\trtw88/rtw8822c_fw.bin\trtw88/rtw8822c_fw.bin\n' > "$1"
+  printf 'amdgpu\tamdgpu/vangogh_toc.bin\tamdgpu/vangogh_toc.bin\n' >> "$1"
+  case "${2:-}" in
+    other) printf 'amdgpu\tamdgpu/navi12_cap.bin\tUNRESOLVED\n' >> "$1" ;;
+    deck) printf 'amdgpu\tamdgpu/vangogh_missing.bin\tUNRESOLVED\n' >> "$1" ;;
+  esac
   sleep 1; touch "$1"
 }
 expect() { # want_rc label cmd...
@@ -91,10 +97,21 @@ expect 1 "missing firmware report is refused" run --check-only
 report "$R"; touch -d '2000-01-01' "$R"
 expect 1 "firmware report older than the build is refused" run --check-only
 grep -q 'older than the module build' "$T/out"
-report "$R" unresolved
-expect 1 "unresolved firmware is refused" run --check-only
-grep -q 'vangogh_missing.bin' "$T/out"
-expect 0 "unresolved firmware is accepted with GBOS_DECK_ALLOW_UNRESOLVED_FW=1" env GBOS_DECK_ALLOW_UNRESOLVED_FW=1 GBOS_USB_SOURCE=$U GBOS_DECK_FW_REPORT=$R sh "$M" --check-only
+report "$R" other
+expect 0 "UNRESOLVED firmware for other chips is only a note" run --check-only
+grep -q 'navi12_cap.bin' "$T/out"
+report "$R" deck
+expect 1 "UNRESOLVED Deck GPU firmware is refused" run --check-only
+grep -q 'Deck firmware amdgpu/vangogh_missing.bin is UNRESOLVED' "$T/out"
+expect 0 "Deck firmware gap is accepted with GBOS_DECK_ALLOW_UNRESOLVED_FW=1" env GBOS_DECK_ALLOW_UNRESOLVED_FW=1 GBOS_USB_SOURCE=$U GBOS_DECK_FW_REPORT=$R sh "$M" --check-only
+grep -q WARNING "$T/out"
+report "$R"; rm "$U/firmware/rtw88/rtw8822c_fw.bin"
+expect 1 "resolved Deck Wi-Fi firmware missing from usb/firmware is refused" run --check-only
+grep -q 'rtw8822c_fw.bin is not in' "$T/out"
+echo fw > "$U/firmware/rtw88/rtw8822c_fw.bin"
+printf 'amdgpu\tamdgpu/vangogh_toc.bin\tamdgpu/vangogh_toc.bin\n' > "$R"; sleep 1; touch "$R"
+expect 1 "a report without any Deck Wi-Fi request is refused" run --check-only
+grep -q 'no request for rtw88/rtw8822c_' "$T/out"
 
 # Staging: a stub assembler sees the payload make_gbos86_image.sh would get, then writes a fake image.
 cat > "$T/assembler.sh" <<'EOF'

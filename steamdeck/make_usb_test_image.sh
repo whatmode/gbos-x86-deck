@@ -20,7 +20,8 @@
 #   - usb/modules/lib/modules holds exactly that one release, depmod'ed, with a gbos-build-id that matches the kernel
 #     and module tree (kernel/module_build_id.sh)
 #   - the Deck firmware report (build/dl/steamdeck-firmware-report.tsv, from steamdeck/refresh_firmware.sh) is newer than
-#     the module build, and lists no UNRESOLVED request (GBOS_DECK_ALLOW_UNRESOLVED_FW=1 accepts unresolved ones)
+#     the module build; every amdgpu/vangogh_* and rtw88/rtw8822c_* request in it is resolved and the file is in
+#     usb/firmware (GBOS_DECK_ALLOW_UNRESOLVED_FW=1 accepts a gap); other UNRESOLVED names are listed as notes
 # --check-only runs these checks and stops.
 #
 # A built image is not a tested one: nothing here proves the Deck boots, or that display, input, audio or Wi-Fi work.
@@ -73,11 +74,31 @@ want_id=$(sh "$ROOT/kernel/module_build_id.sh" "$K" "$MD")
 [ -f "$REPORT" ] || die "no Deck firmware report at $REPORT (run: sh steamdeck/refresh_firmware.sh)"
 [ "$REPORT" -nt "$MD/gbos-build-id" ] || die "$REPORT is older than the module build; rerun sh steamdeck/refresh_firmware.sh"
 [ -d "$U/firmware" ] && [ -n "$(ls -A "$U/firmware" 2>/dev/null)" ] || die "$U/firmware is empty"
+# Firmware for the Deck's own GPU (Van Gogh) and Wi-Fi (RTL8822C) must be requested, resolved and in usb/firmware.
+# Other UNRESOLVED names in the report are for chips the same drivers also serve (the first real report, from the pinned
+# 6.18.21 tree, had 16: Aldebaran, Navi12, Sienna Cichlid, Vega10 and similar amdgpu names, and SDIO/UART rtl_bt names):
+# they are listed as warnings. GBOS_DECK_ALLOW_UNRESOLVED_FW=1 also accepts a Deck-chip gap, with a warning.
+DECK_FW_PREFIXES=${GBOS_DECK_FW_PREFIXES:-"amdgpu/vangogh_ rtw88/rtw8822c_"}
+deck_bad=0
+for pre in $DECK_FW_PREFIXES; do
+  n=$(awk -F'\t' -v p="$pre" 'index($2, p) == 1' "$REPORT" | wc -l | tr -d ' ')
+  if [ "$n" = 0 ]; then echo "  no request for $pre* in the report" >&2; deck_bad=1; continue; fi
+  for row in $(awk -F'\t' -v p="$pre" 'index($2, p) == 1 {print $2 "=" $3}' "$REPORT"); do
+    name=${row%%=*}; src=${row#*=}
+    if [ "$src" = UNRESOLVED ]; then echo "  Deck firmware $name is UNRESOLVED" >&2; deck_bad=1
+    elif [ ! -s "$U/firmware/$name" ] && [ ! -s "$U/firmware/$name.zst" ] && [ ! -s "$U/firmware/$name.xz" ]; then
+      echo "  Deck firmware $name is not in $U/firmware" >&2; deck_bad=1
+    fi
+  done
+done
+if [ "$deck_bad" != 0 ]; then
+  [ "${GBOS_DECK_ALLOW_UNRESOLVED_FW:-0}" = 1 ] || die "Deck GPU/Wi-Fi firmware is missing (listed above); GBOS_DECK_ALLOW_UNRESOLVED_FW=1 builds anyway"
+  echo "WARNING: building without all Deck GPU/Wi-Fi firmware (GBOS_DECK_ALLOW_UNRESOLVED_FW=1)"
+fi
 unres=$(grep -c 'UNRESOLVED$' "$REPORT" || true)
 if [ "$unres" != 0 ]; then
-  grep 'UNRESOLVED$' "$REPORT" | sed 's/^/  /' >&2
-  [ "${GBOS_DECK_ALLOW_UNRESOLVED_FW:-0}" = 1 ] || die "$unres Deck firmware request(s) are UNRESOLVED (listed above); GBOS_DECK_ALLOW_UNRESOLVED_FW=1 builds anyway"
-  echo "WARNING: building with $unres unresolved Deck firmware request(s) (GBOS_DECK_ALLOW_UNRESOLVED_FW=1)"
+  echo "note: $unres firmware request(s) in the report are UNRESOLVED (not Deck GPU/Wi-Fi names unless listed above):"
+  grep 'UNRESOLVED$' "$REPORT" | sed 's/^/  /'
 fi
 echo "Deck build: kernel and modules $KREL, build ID ${want_id%"${want_id#????????????}"}, firmware report $unres unresolved"
 [ "$CHECK_ONLY" = 0 ] || { echo "(check only: no image built)"; exit 0; }

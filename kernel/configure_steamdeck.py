@@ -21,7 +21,9 @@ OVERRIDES = {
     "I2C_DESIGNWARE_AMDPSP": "y",
     "SPI": "y", "SPI_MASTER": "y",
     "HID_MULTITOUCH": "m", "I2C_HID": "m", "I2C_HID_ACPI": "m",
-    "MMC": "y", "MMC_BLOCK": "y", "MMC_SDHCI": "y", "MMC_SDHCI_PCI": "m",
+    # MMC_SDHCI stays a module: kernel/stage0_modules.txt ships sdhci.ko in the stage0 initramfs, and a built-in sdhci
+    # stopped kernel/make_stage0_initramfs.sh ("missing module: kernel/drivers/mmc/host/sdhci.ko") in the first pinned build.
+    "MMC": "y", "MMC_BLOCK": "y", "MMC_SDHCI": "m", "MMC_SDHCI_PCI": "m",
     "RTW88": "m", "RTW88_PCI": "m", "RTW88_8822CE": "m",
     # BT_RTL has no prompt: only BT_HCIBTUSB_RTL (default y) selects it, so request the selector too.
     "BT": "m", "BT_HCIBTUSB": "m", "BT_HCIBTUSB_RTL": "y", "BT_RTL": "m",

@@ -55,7 +55,7 @@ To redo only the firmware step without rebuilding the kernel, run `sh steamdeck/
 
 ## USB test image
 
-`sh steamdeck/make_usb_test_image.sh [OUT_DIR]` turns a Deck kernel build in `usb/` into an image file (`gbOS86-decklcd-usbtest-DATE.img` plus `.sha256`, in `dist/` by default). It only writes a file: it refuses a `/dev/...` output, never opens a block device, and writing the file to a USB stick is the user's step. `--check-only` runs the checks without building. Before anything is staged it requires a `-gbos-decklcd` `usb/out/BOOTX64.EFI` whose embedded config passes `configure_steamdeck.py --check`, exactly one matching module release with `modules.dep` and a `gbos-build-id` that matches the kernel and modules, and a firmware report from `steamdeck/refresh_firmware.sh` that is newer than the module build and lists no `UNRESOLVED` request (`GBOS_DECK_ALLOW_UNRESOLVED_FW=1` accepts unresolved ones with a warning).
+`sh steamdeck/make_usb_test_image.sh [OUT_DIR]` turns a Deck kernel build in `usb/` into an image file (`gbOS86-decklcd-usbtest-DATE.img` plus `.sha256`, in `dist/` by default). It only writes a file: it refuses a `/dev/...` output, never opens a block device, and writing the file to a USB stick is the user's step. `--check-only` runs the checks without building. Before anything is staged it requires a `-gbos-decklcd` `usb/out/BOOTX64.EFI` whose embedded config passes `configure_steamdeck.py --check`, exactly one matching module release with `modules.dep` and a `gbos-build-id` that matches the kernel and modules, and a firmware report from `steamdeck/refresh_firmware.sh` that is newer than the module build, in which every `amdgpu/vangogh_*` and `rtw88/rtw8822c_*` request is resolved and present in `usb/firmware` (`GBOS_DECK_ALLOW_UNRESOLVED_FW=1` accepts a gap with a warning). Other `UNRESOLVED` names, for chips the same drivers also serve, are listed as notes.
 
 The image is a live test stick, not an installer. The script stages a copy of `usb/` without `install.sh` (the internal-disk installer/updater) and without the Windows boot-menu helper, and writes `MODE=ask` plus `BOOT_FROM=stick` into that copy's `gbos.cfg`. With `BOOT_FROM=stick`, `stage0_init.sh` always takes choice 1 (live from the stick) and never shows the menu; were `MODE=install` ever reached, stage0 stops with `MODE=install but gbos/install.sh is missing`. `usb/` itself is not changed. The image is then assembled by `tools/make_gbos86_image.sh --type standard`, which needs Docker and the Android partitions like any standard image.
 
@@ -91,3 +91,7 @@ the report before sharing because it includes device IDs and system details.
 3. Don't change bootloader, partitioning, or internal-storage contents for diagnostics.
 4. Treat missing modules/firmware and Android HAL compatibility as separate blockers.
 5. Hardware test results must be labeled as tested on physical hardware or simulated/host-only.
+
+## First pinned build
+
+`steamdeck/reports/` records the first host build of the Deck kernel from the pinned inputs: the resolved config, the real firmware report and the input pins and checksums (`steamdeck/reports/README.md`). `sh steamdeck/tests/test_pinned_build_record.sh` keeps the profile check and the firmware gate consistent with that record. It was a host build and a QEMU start only; nothing was run on a Deck.
