@@ -14,7 +14,7 @@ diff --git a/drivers/i2c/busses/i2c-designware-platdrv.c b/drivers/i2c/busses/i2
 index 7be99656a67d..63b1c06ee111 100644
 --- a/drivers/i2c/busses/i2c-designware-platdrv.c
 +++ b/drivers/i2c/busses/i2c-designware-platdrv.c
-@@ -345,5 +345,5 @@ static const struct acpi_device_id dw_i2c_acpi_match[] = {
+@@ -345,4 +345,4 @@ static const struct acpi_device_id dw_i2c_acpi_match[] = {
  	{ "AMD0010", ACCESS_INTR_MASK },
 -	{ "AMDI0010", ACCESS_INTR_MASK },
 +	{ "AMDI0010", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE },
