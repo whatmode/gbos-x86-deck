@@ -33,7 +33,7 @@ The following IDs are reference targets from Linux hardware documentation, not o
 - Steam Deck controls: USB HID `28de:1205`
 - microSD reader: PCI `1217:8621`
 
-The LCD Wi-Fi firmware path must be checked against the selected kernel's `rtw88` module firmware requests; the Bluetooth USB function needs its own `btusb`/`btrtl` support and firmware. Do not assume a driver module alone is sufficient.
+For the RTL8822CE Wi-Fi device, linux-firmware documents `rtw88/rtw8822c_fw.bin` as the normal firmware and `rtw88/rtw8822c_wow_fw.bin` for wake-on-wireless. The latter is only needed if wake-on-wireless is required, but should be included if the kernel module requests it. The build's `tools/fw_wanted.py` audit must be run against the actual compiled Deck module tree before packaging; do not hand-maintain a guessed firmware list. The Bluetooth USB function needs its own `btusb`/`btrtl` support and firmware. Do not assume a driver module alone is sufficient.
 
 These IDs are useful for auditing modalias coverage, but a matching ID does not prove that the driver, firmware,
 Android input mapping, or HAL integration works in gbOS86. The LCD Wi-Fi driver path is expected to be rtw88/8822ce;
