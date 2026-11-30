@@ -147,6 +147,15 @@ for m in btusb btintel btrtl; do
   [ -n "\$f" ] && cp "\$f" /host/usb/kmod/\$m.ko
 done
 EOF
+
+# Deck firmware must be resolved from the freshly built module tree. The generic
+# firmware payload may predate this kernel and omit Van Gogh/RTL8822CE requests.
+if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
+  mkdir -p "$ROOT/build/dl"
+  sh "$ROOT/tools/fetch_firmware.sh" "$ROOT/build/dl"
+  echo "Steam Deck firmware refreshed from the built module tree"
+fi
+
 echo "kernel: usb/out/BOOTX64.EFI ($(wc -c < "$ROOT/usb/out/BOOTX64.EFI" | tr -d " ") bytes)"
 echo "modules: $(find "$ROOT/usb/modules" -name '*.ko' | wc -l) in usb/modules/"
 echo
