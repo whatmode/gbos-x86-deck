@@ -2,7 +2,7 @@
 # Build the gbOS86 kernel: AOSP android17-6.18 + our patches + KernelSU, in the gbos-kbuild
 # container, with the sources in the docker volume gbos-ksrc (kernel/fetch_kernel_sources.sh).
 #
-#   sh kernel/build_kernel.sh [BASE_CONFIG] [JOBS]
+#   GBOS_STEAMDECK_LCD=1 sh kernel/build_kernel.sh [BASE_CONFIG] [JOBS]  # opt-in LCD Deck profile
 #
 #   BASE_CONFIG  a kernel .config to start from. Default: the one embedded in the shipped kernel
 #                (usb/out/BOOTX64.EFI), extracted with tools/extract_ikconfig.py. The upstream
@@ -42,7 +42,7 @@ else
   BASE=$W/base.config
 fi
 
-docker run --rm -i --platform linux/amd64 -v "$VOL":/build -v "$ROOT":/host:ro -v "$W":/cfg gbos-kbuild bash -s <<EOF
+docker run --rm -i --platform linux/amd64 -e GBOS_STEAMDECK_LCD="${GBOS_STEAMDECK_LCD:-0}" -v "$VOL":/build -v "$ROOT":/host:ro -v "$W":/cfg gbos-kbuild bash -s <<EOF
 set -e
 [ -x $C/bin/clang-22 ] || { echo "missing clang-22 in $C (set CLANG_DIR to an installed toolchain)" >&2; exit 1; }
 export PATH=$C/bin:\$PATH LD_LIBRARY_PATH=$C/lib:\$LD_LIBRARY_PATH
@@ -82,10 +82,19 @@ P=/host/kernel/surface sh /host/kernel/surface/apply.sh
 cp /cfg/base.config /build/out/.config
 python3 /host/kernel/configure_whl.py --generic /build/out/.config /build/out/.config.new
 cp /build/out/.config.new /build/out/.config
+# The Deck profile is opt-in: generic builds remain unchanged unless explicitly requested.
+if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
+  python3 /host/kernel/configure_steamdeck.py /build/out/.config /build/out/.config.deck
+  cp /build/out/.config.deck /build/out/.config
+  echo "Steam Deck LCD kernel profile enabled"
+fi
 /build/src/scripts/config --file /build/out/.config \\
   --set-str CMDLINE "\$(cat /host/kernel/isa_emu_patch/generic_cmdline.txt)" \\
   --set-str INITRAMFS_SOURCE ""
 make -C /build/src O=/build/out ARCH=x86_64 LLVM=$C/bin/ CC=$C/bin/clang-22 olddefconfig > /dev/null
+if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
+  python3 /host/kernel/configure_steamdeck.py --check /build/out/.config
+fi
 
 # 3. the kernel and the modules
 make -C /build/src O=/build/out ARCH=x86_64 LLVM=$C/bin/ CC=$C/bin/clang-22 -j$JOBS bzImage modules
@@ -97,6 +106,9 @@ make -C /build/src O=/build/out ARCH=x86_64 LLVM=$C/bin/ CC=$C/bin/clang-22 \\
 sh /host/kernel/make_stage0_initramfs.sh /build/modroot_all /build/out/gbos_stage0.cpio
 /build/src/scripts/config --file /build/out/.config --set-str INITRAMFS_SOURCE /build/out/gbos_stage0.cpio
 make -C /build/src O=/build/out ARCH=x86_64 LLVM=$C/bin/ CC=$C/bin/clang-22 olddefconfig > /dev/null
+if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
+  python3 /host/kernel/configure_steamdeck.py --check /build/out/.config
+fi
 make -C /build/src O=/build/out ARCH=x86_64 LLVM=$C/bin/ CC=$C/bin/clang-22 -j$JOBS bzImage
 echo "BUILD OK"
 EOF
