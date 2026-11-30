@@ -13,5 +13,8 @@ python3 "$ROOT/kernel/configure_steamdeck.py" "$tmp/base.config" "$tmp/out.confi
 grep -qx 'CONFIG_DRM_AMDGPU=m' "$tmp/out.config"
 grep -qx 'CONFIG_HID_STEAM=m' "$tmp/out.config"
 grep -qx 'CONFIG_RTW88_8822CE=m' "$tmp/out.config"
+grep -qx 'CONFIG_SND_SOC_AMD_ACP5x=m' "$tmp/out.config"
+grep -qx 'CONFIG_SND_SOC_AMD_VANGOGH_MACH=m' "$tmp/out.config"
+python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/out.config"
 grep -qx 'CONFIG_LOCALVERSION="-test"' "$tmp/out.config"
 echo "PASS: Deck config overlay preserves unrelated settings and applies driver requests"
