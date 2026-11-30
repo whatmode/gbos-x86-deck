@@ -23,7 +23,8 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 - [ ] Validate Android userspace display/audio/input compatibility
 - [ ] Boot test with logs, display, input, audio, wireless
 - [ ] GPU/Vulkan, touchscreen, controller, suspend/resume validation
-- [ ] Deck-targeted image builder and install/update safeguards
+- [x] Deck USB test image builder (live only, no installer) and a Deck guard in `tools/make_gbos86_image.sh`
+- [ ] Assemble a real Deck test image and boot it
 
 ## Known LCD hardware targets
 
@@ -50,7 +51,15 @@ For Deck builds, `kernel/build_kernel.sh` runs `steamdeck/refresh_firmware.sh bu
 
 To redo only the firmware step without rebuilding the kernel, run `sh steamdeck/refresh_firmware.sh` (it reuses the linux-firmware clone in `build/dl`). `sh steamdeck/refresh_firmware.sh --plan` checks the module tree and lists what the Deck driver modules request, without downloading anything. Neither has been run against a compiled Deck module tree yet, so the resulting payload and report remain unverified. The first fetch can be large because the firmware source is a shallow linux-firmware clone and SOF bundle download. `tools/deploy_stick.sh` also detects the `-gbos-decklcd` module release and syncs changed firmware files for that profile; it includes those differences in its published-update-set protection check. Firmware deployment is therefore covered by a host fixture test, but no real Deck firmware payload has been generated yet.
 
-`build.sh` (the laptop image) only knows the `-gbos-whl` kernel release. With a Deck build in `usb/` it used to treat the module tree as missing, delete `usb/modules` and unpack the laptop release tarball over it. It now runs `steamdeck/guard_laptop_build.sh` first and stops, changing nothing, when `usb/out/BOOTX64.EFI` or `usb/modules` is a `-gbos-decklcd` build. `tools/make_gbos86_image.sh` and `tools/install_dualboot.sh` also only handle `-gbos-whl` module directories; they are not changed here, and there is still no Deck USB image builder.
+`build.sh` (the laptop image) only knows the `-gbos-whl` kernel release. With a Deck build in `usb/` it used to treat the module tree as missing, delete `usb/modules` and unpack the laptop release tarball over it. It now runs `steamdeck/guard_laptop_build.sh` first and stops, changing nothing, when `usb/out/BOOTX64.EFI` or `usb/modules` is a `-gbos-decklcd` build. `tools/install_dualboot.sh` writes disks and stays `-gbos-whl` only; it is not changed and must not be used for the Deck.
+
+## USB test image
+
+`sh steamdeck/make_usb_test_image.sh [OUT_DIR]` turns a Deck kernel build in `usb/` into an image file (`gbOS86-decklcd-usbtest-DATE.img` plus `.sha256`, in `dist/` by default). It only writes a file: it refuses a `/dev/...` output, never opens a block device, and writing the file to a USB stick is the user's step. `--check-only` runs the checks without building. Before anything is staged it requires a `-gbos-decklcd` `usb/out/BOOTX64.EFI` whose embedded config passes `configure_steamdeck.py --check`, exactly one matching module release with `modules.dep` and a `gbos-build-id` that matches the kernel and modules, and a firmware report from `steamdeck/refresh_firmware.sh` that is newer than the module build and lists no `UNRESOLVED` request (`GBOS_DECK_ALLOW_UNRESOLVED_FW=1` accepts unresolved ones with a warning).
+
+The image is a live test stick, not an installer. The script stages a copy of `usb/` without `install.sh` (the internal-disk installer/updater) and without the Windows boot-menu helper, and writes `MODE=ask` plus `BOOT_FROM=stick` into that copy's `gbos.cfg`. With `BOOT_FROM=stick`, `stage0_init.sh` always takes choice 1 (live from the stick) and never shows the menu; were `MODE=install` ever reached, stage0 stops with `MODE=install but gbos/install.sh is missing`. `usb/` itself is not changed. The image is then assembled by `tools/make_gbos86_image.sh --type standard`, which needs Docker and the Android partitions like any standard image.
+
+`tools/make_gbos86_image.sh` now recognises a `-gbos-decklcd` kernel and refuses it unless it is called from the Deck script (`GBOS_DECK_USB_TEST_IMAGE=1`) with a payload that has no `install.sh` or Windows helper, `MODE=ask` and `BOOT_FROM=stick`; it also refuses the looper layout, `--auto` host tailoring, `GBOS_CFG_SET` of `MODE` or `BOOT_FROM`, and the IPU6 camera bridge for Deck kernels. Laptop kernels are unaffected. The test is `sh steamdeck/tests/test_usb_test_image.sh` (fixture kernels and module trees; no real image is assembled there). No Deck image has been booted.
 
 Kconfig dependencies: `kernel/configure_steamdeck.py --check` now also requires the symbols the requested drivers select to resolve to `m` or `y` after `olddefconfig`: `SND_SOC`, `SND_AMD_ACP_CONFIG`, `SND_SOC_NAU8821` (headset codec), `SND_SOC_CS35L41_SPI` and `SND_SOC_MAX98388` (amps selected by the Van Gogh machine driver), `RTW88_CORE`, `RTW88_8822C`, `I2C_HID_CORE` and `INPUT_FF_MEMLESS`. The overlay now also requests `CRYPTO_DEV_CCP=y` (the menu that contains `CRYPTO_DEV_CCP_DD` and `CRYPTO_DEV_SP_PSP`) and `BT_HCIBTUSB_RTL=y` (the only selector of the prompt-less `BT_RTL`). These come from reading upstream v6.18 Kconfig files, not the pinned kernel tree, and no kernel has been configured or built with them.
 

@@ -22,8 +22,22 @@ grep -Fq 'FW_WANTED_FLAGS > $W/modules-want.txt' "$ROOT/tools/fetch_firmware.sh"
 grep -Fq 'configure_steamdeck.py /build/out/.config /build/out/.config.deck' "$BUILD"
 # The AMDI0010 PSP arbitration quirk must remain Deck-only and fail closed if context drifts.
 grep -Fq 'DECK_I2C_PATCH=/host/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch' "$BUILD"
-grep -Fq 'git -C /build/src apply --check "$DECK_I2C_PATCH"' "$BUILD"
-grep -Fq 'git -C /build/src apply "$DECK_I2C_PATCH"' "$BUILD"
+# The container script is an unquoted heredoc: an unescaped $DECK_I2C_PATCH is expanded by the host shell, where it is
+# unset, so the container ran `git apply --check ""` and every Deck build stopped there. The reference must be escaped.
+grep -Fq 'git -C /build/src apply --check "\$DECK_I2C_PATCH"' "$BUILD"
+grep -Fq 'git -C /build/src apply "\$DECK_I2C_PATCH"' "$BUILD"
+# Render the first container heredoc the way the host shell does and check what the container would actually run.
+RENDER=$(mktemp -d)
+awk '/bash -s <<EOF/{n++; if(n==1){f=1; next}} f&&/^EOF$/{exit} f' "$BUILD" > "$RENDER/tmpl"
+# build_kernel.sh runs under /bin/sh; bash is used here only to render the heredoc text (same POSIX expansion rules).
+env -u DECK_I2C_PATCH C=/build/inputs/clang-r584948b JOBS=8 GBOS_STEAMDECK_LCD=1 W=/tmp bash -c 't=$(cat "$1"); eval "cat <<EOF
+$t
+EOF"' _ "$RENDER/tmpl" > "$RENDER/container.sh"
+grep -Fq 'git -C /build/src apply --check "$DECK_I2C_PATCH"' "$RENDER/container.sh" \
+  || { echo "FAIL: rendered container script does not keep \$DECK_I2C_PATCH for the container" >&2; exit 1; }
+! grep -Fq 'apply --check ""' "$RENDER/container.sh" || { echo "FAIL: Deck patch path expands to empty on the host" >&2; exit 1; }
+bash -n "$RENDER/container.sh"
+rm -rf "$RENDER"
 grep -Fq 'ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE' "$ROOT/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch"
 # Exercise the patch itself against the exact upstream ACPI match-table context.
 TMP_PATCH=$(mktemp -d)

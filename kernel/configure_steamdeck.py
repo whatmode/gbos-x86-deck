@@ -27,7 +27,8 @@ OVERRIDES = {
     "BT": "m", "BT_HCIBTUSB": "m", "BT_HCIBTUSB_RTL": "y", "BT_RTL": "m",
     "CFG80211": "m", "MAC80211": "m",
     "USB_XHCI_HCD": "y", "USB_XHCI_PCI": "y", "USB_STORAGE": "y", "USB_UAS": "y",
-    "USB_TYPEC": "m", "TYPEC": "m",
+    # The Type-C class is TYPEC; there is no USB_TYPEC symbol in the pinned tree (or upstream).
+    "TYPEC": "m",
     "THERMAL": "y", "HWMON": "y", "POWER_SUPPLY": "y", "AMD_PMC": "m",
     # Steam Deck LCD is Van Gogh; enable the ACP5x/Vangogh ASoC path as modules.
     "SND_SOC_AMD_ACP5x": "m", "SND_SOC_AMD_VANGOGH_MACH": "m",

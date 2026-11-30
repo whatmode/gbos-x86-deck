@@ -79,7 +79,7 @@ grep -qx 'CONFIG_USB_XHCI_HCD=y' "$tmp/out.config"
 grep -qx 'CONFIG_USB_XHCI_PCI=y' "$tmp/out.config"
 grep -qx 'CONFIG_USB_STORAGE=y' "$tmp/out.config"
 grep -qx 'CONFIG_USB_UAS=y' "$tmp/out.config"
-grep -qx 'CONFIG_USB_TYPEC=m' "$tmp/out.config"
+! grep -q 'CONFIG_USB_TYPEC' "$tmp/out.config"  # no such symbol; TYPEC is the Type-C class
 grep -qx 'CONFIG_TYPEC=m' "$tmp/out.config"
 grep -qx 'CONFIG_THERMAL=y' "$tmp/out.config"
 grep -qx 'CONFIG_HWMON=y' "$tmp/out.config"

@@ -81,8 +81,8 @@ P=/host/kernel/surface sh /host/kernel/surface/apply.sh
 # with the PSP. Enable its arbitration semaphore only in the explicit Deck profile.
 if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
   DECK_I2C_PATCH=/host/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch
-  git -C /build/src apply --check "$DECK_I2C_PATCH"
-  git -C /build/src apply "$DECK_I2C_PATCH"
+  git -C /build/src apply --check "\$DECK_I2C_PATCH"
+  git -C /build/src apply "\$DECK_I2C_PATCH"
   grep -Fq '{ "AMDI0010", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE }' \
     /build/src/drivers/i2c/busses/i2c-designware-platdrv.c \
     || { echo "Steam Deck AMDI0010 PSP arbitration patch did not apply" >&2; exit 1; }

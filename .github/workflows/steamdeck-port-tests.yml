@@ -28,6 +28,7 @@ jobs:
           sh steamdeck/tests/test_deck_deploy_firmware.sh
           sh steamdeck/tests/test_fw_wanted.sh
           sh steamdeck/tests/test_laptop_build_guard.sh
-          for f in kernel/build_kernel.sh tools/deploy_stick.sh tools/fetch_firmware.sh build.sh steamdeck/detect.sh steamdeck/collect.sh steamdeck/refresh_firmware.sh steamdeck/guard_laptop_build.sh; do sh -n "$f"; done
+          sh steamdeck/tests/test_usb_test_image.sh
+          for f in kernel/build_kernel.sh tools/deploy_stick.sh tools/fetch_firmware.sh build.sh steamdeck/detect.sh steamdeck/collect.sh steamdeck/refresh_firmware.sh steamdeck/guard_laptop_build.sh steamdeck/make_usb_test_image.sh tools/make_gbos86_image.sh; do sh -n "$f"; done
       - name: Check Python syntax
         run: python3 -m py_compile kernel/configure_steamdeck.py tools/fw_wanted.py

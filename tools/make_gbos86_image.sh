@@ -49,6 +49,22 @@ esac
 
 U=${GBOS_USB_SOURCE:-$ROOT/usb}
 P=$ROOT/lapis/parts
+# Steam Deck LCD kernels (-gbos-decklcd, GBOS_STEAMDECK_LCD=1 sh kernel/build_kernel.sh) only go into a USB test image
+# made by steamdeck/make_usb_test_image.sh: no installer on it, always live from the stick. Built here directly, the
+# image would carry gbos/install.sh and offer to install on the internal disk, where SteamOS lives.
+if grep -a -q -m1 -e '-gbos-decklcd (' "$U/out/BOOTX64.EFI" 2>/dev/null; then
+  deck_refuse() { echo "make_gbos86_image.sh: Steam Deck LCD kernel in $U/out: $*" >&2; echo "  build the Deck image with: sh steamdeck/make_usb_test_image.sh" >&2; exit 1; }
+  [ "${GBOS_DECK_USB_TEST_IMAGE:-0}" = 1 ] || deck_refuse "this script does not build Deck images on its own"
+  [ "$BUILD_TYPE" = standard ] || deck_refuse "only the standard live layout is allowed, not $BUILD_TYPE"
+  [ "$AUTO_TAILOR" = 0 ] || deck_refuse "--auto tailors gbos.cfg to this host, not to the Deck"
+  [ ! -e "$U/install.sh" ] || deck_refuse "$U/install.sh (the internal-disk installer) is in the payload"
+  [ ! -e "$U/Add-gbOS-to-Windows-BootMenu.bat" ] || deck_refuse "the Windows boot-menu helper is in the payload"
+  grep -qx 'BOOT_FROM=stick' "$U/gbos.cfg" 2>/dev/null || deck_refuse "$U/gbos.cfg lacks BOOT_FROM=stick"
+  grep -qx 'MODE=ask' "$U/gbos.cfg" 2>/dev/null || deck_refuse "$U/gbos.cfg must say MODE=ask"
+  case " ${GBOS_CFG_SET:-} " in *" MODE="*|*" BOOT_FROM="*) deck_refuse "GBOS_CFG_SET may not change MODE or BOOT_FROM" ;; esac
+  [ "${GBOS_IPU6_CAMERA_BRIDGE:-0}" != 1 ] || deck_refuse "the IPU6 camera bridge is for the Latitude 7320"
+  echo "== Steam Deck LCD USB test image: no installer, BOOT_FROM=stick"
+fi
 # The IPU6 camera payload is needed only for a Latitude 7320 camera bridge image (GBOS_IPU6_CAMERA_BRIDGE=1, as below); other images
 # built from the release kernel, modules (r5) and firmware (r4) have no IPU6 parts and must not stop here (issue 65).
 [ "${GBOS_IPU6_CAMERA_BRIDGE:-0}" != 1 ] || (
