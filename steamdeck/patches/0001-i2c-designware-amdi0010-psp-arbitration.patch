@@ -1,0 +1,24 @@
+From 5f9c2a0d6b7e Mon Sep 17 00:00:00 2001
+Subject: [PATCH] i2c: designware: enable PSP arbitration for Steam Deck AMDI0010
+
+The Steam Deck LCD exposes its FocalTech FTS3528 touchscreen on the
+AMDI0010 DesignWare I2C controller. Enable the existing AMD PSP
+arbitration path for AMDI0010, matching the existing AMDI0019 handling.
+
+This patch is applied only by the opt-in Steam Deck LCD kernel profile.
+---
+ drivers/i2c/busses/i2c-designware-platdrv.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/i2c/busses/i2c-designware-platdrv.c b/drivers/i2c/busses/i2c-designware-platdrv.c
+index 7be99656a67d..63b1c06ee111 100644
+--- a/drivers/i2c/busses/i2c-designware-platdrv.c
++++ b/drivers/i2c/busses/i2c-designware-platdrv.c
+@@ -345,7 +345,7 @@ static const struct acpi_device_id dw_i2c_acpi_match[] = {
+ 	{ "AMD0010", ACCESS_INTR_MASK },
+-	{ "AMDI0010", ACCESS_INTR_MASK },
++	{ "AMDI0010", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE },
+ 	{ "AMDI0019", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE },
+ 	{ "AMDI0510", 0 },
+--
+2.39.2
