@@ -25,6 +25,7 @@ jobs:
         run: |
           sh steamdeck/tests/test_configure.sh
           sh steamdeck/tests/test_build_profile.sh
-          for f in kernel/build_kernel.sh steamdeck/detect.sh steamdeck/collect.sh; do sh -n "$f"; done
+          sh steamdeck/tests/test_deck_deploy_firmware.sh
+          for f in kernel/build_kernel.sh tools/deploy_stick.sh steamdeck/detect.sh steamdeck/collect.sh; do sh -n "$f"; done
       - name: Check Python syntax
         run: python3 -m py_compile kernel/configure_steamdeck.py
