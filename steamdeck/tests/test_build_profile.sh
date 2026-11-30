@@ -15,5 +15,20 @@ grep -Fq 'DECK_I2C_PATCH=/host/steamdeck/patches/0001-i2c-designware-amdi0010-ps
 grep -Fq 'git -C /build/src apply --check "$DECK_I2C_PATCH"' "$BUILD"
 grep -Fq 'git -C /build/src apply "$DECK_I2C_PATCH"' "$BUILD"
 grep -Fq 'ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE' "$ROOT/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch"
+# Exercise the patch itself against the exact upstream ACPI match-table context.
+TMP_PATCH=$(mktemp -d)
+trap 'rm -rf "$TMP_PATCH"' EXIT HUP INT TERM
+mkdir -p "$TMP_PATCH/drivers/i2c/busses"
+i=0
+while [ "$i" -lt 344 ]; do echo "/* fixture */" >> "$TMP_PATCH/drivers/i2c/busses/i2c-designware-platdrv.c"; i=$((i+1)); done
+cat >> "$TMP_PATCH/drivers/i2c/busses/i2c-designware-platdrv.c" <<'EOF'
+	{ "AMD0010", ACCESS_INTR_MASK },
+	{ "AMDI0010", ACCESS_INTR_MASK },
+	{ "AMDI0019", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE },
+	{ "AMDI0510", 0 },
+EOF
+git -C "$TMP_PATCH" apply --check "$ROOT/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch"
+git -C "$TMP_PATCH" apply "$ROOT/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch"
+grep -Fq '{ "AMDI0010", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE }' "$TMP_PATCH/drivers/i2c/busses/i2c-designware-platdrv.c"
 grep -Fq 'if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then' "$BUILD"
 echo "PASS: Deck kernel profile is opt-in and resolved-config checked"
