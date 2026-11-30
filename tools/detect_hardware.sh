@@ -349,6 +349,7 @@ apply_hardware_config() {
 print_hardware_report() {
   printf '\n================ gbOS86 Host Hardware Profile ================\n'
   printf '  Device Model:  %s\n' "${DETECTED_DEVICE_MODEL:-Unknown Device}"
+  [ "${DETECTED_STEAMDECK_LCD:-0}" = 1 ] && printf '  Target:        Steam Deck LCD detected (feature support not yet validated)\n'
   printf '  CPU:           %s\n' "${DETECTED_CPU_NAME:-Unknown CPU}"
   if [ "$DETECTED_CPU_AVX2" = 1 ]; then
     printf '  CPU Features:  AVX=yes, AVX2=yes (Fully compatible with gbOS86)\n'
