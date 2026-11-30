@@ -15,7 +15,6 @@ OVERRIDES = {
     "HID": "y", "HID_STEAM": "m", "HIDRAW": "y", "STEAM_FF": "y",
     "INPUT": "y", "INPUT_EVDEV": "y", "INPUT_UINPUT": "m",
     "I2C": "y", "I2C_DESIGNWARE_CORE": "y", "I2C_DESIGNWARE_PLATFORM": "y",
-    "I2C_DESIGNWARE_AMDISP": "m",
     "HID_MULTITOUCH": "m", "I2C_HID": "m", "I2C_HID_ACPI": "m",
     "MMC": "y", "MMC_BLOCK": "y", "MMC_SDHCI": "y", "MMC_SDHCI_PCI": "m",
     "RTW88": "m", "RTW88_PCI": "m", "RTW88_8822CE": "m",
