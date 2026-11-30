@@ -16,5 +16,11 @@ grep -qx 'CONFIG_RTW88_8822CE=m' "$tmp/out.config"
 grep -qx 'CONFIG_SND_SOC_AMD_ACP5x=m' "$tmp/out.config"
 grep -qx 'CONFIG_SND_SOC_AMD_VANGOGH_MACH=m' "$tmp/out.config"
 python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/out.config"
+cp "$tmp/out.config" "$tmp/broken.config"
+sed 's/^CONFIG_SND_SOC_AMD_ACP5x=m$/# CONFIG_SND_SOC_AMD_ACP5x is not set/' "$tmp/broken.config" > "$tmp/broken2.config"
+if python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/broken2.config" >/dev/null 2>&1; then
+  echo "FAIL: config checker accepted a disabled required symbol" >&2
+  exit 1
+fi
 grep -qx 'CONFIG_LOCALVERSION="-test"' "$tmp/out.config"
 echo "PASS: Deck config overlay preserves unrelated settings and applies driver requests"
