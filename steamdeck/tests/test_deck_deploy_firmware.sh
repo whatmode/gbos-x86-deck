@@ -3,7 +3,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT HUP INT TERM
 mkdir -p "$T/repo/tools" "$T/repo/usb/modules/lib/modules/6.18.21-gbos-decklcd" \
-  "$T/repo/usb/firmware/amd" "$T/vol/gbos"
+  "$T/repo/usb/firmware/amd" "$T/vol/gbos/firmware/amd"
 cp "$ROOT/tools/deploy_stick.sh" "$T/repo/tools/deploy_stick.sh"
 echo build-123 > "$T/repo/usb/modules/lib/modules/6.18.21-gbos-decklcd/gbos-build-id"
 echo new-vangogh-firmware > "$T/repo/usb/firmware/amd/test.bin"
