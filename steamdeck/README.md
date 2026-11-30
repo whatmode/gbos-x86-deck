@@ -32,6 +32,8 @@ The following IDs are reference targets from Linux hardware documentation, not o
 - Steam Deck controls: USB HID `28de:1205`
 - microSD reader: PCI `1217:8621`
 
+The LCD Wi-Fi firmware path must be checked against the selected kernel's `rtw88` module firmware requests; the Bluetooth USB function needs its own `btusb`/`btrtl` support and firmware. Do not assume a driver module alone is sufficient.
+
 These IDs are useful for auditing modalias coverage, but a matching ID does not prove that the driver, firmware,
 Android input mapping, or HAL integration works in gbOS86. The LCD Wi-Fi driver path is expected to be rtw88/8822ce;
 Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm network IDs.
@@ -39,7 +41,7 @@ Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm 
 ## Kernel overlay
 
 `kernel/configure_steamdeck.py BASE.config OUT.config` applies a first-pass config overlay.
-Then run `make olddefconfig` in the exact kernel source tree and inspect the final config and module outputs.
+Then run `make olddefconfig` in the exact kernel source tree and inspect the final config and module outputs. The helper test is `sh steamdeck/tests/test_configure.sh`.
 The overlay is deliberately not wired into the default build: it must not silently change generic laptop builds,
 and its symbols/dependencies still need verification against the pinned Android kernel tree.
 
@@ -50,6 +52,7 @@ From the repository root, run:
 ```sh
 sh steamdeck/tests/test_detect.sh
 sh steamdeck/tests/test_integrated_detect.sh
+sh steamdeck/tests/test_configure.sh
 ```
 
 The integrated detector labels the LCD Deck but deliberately does not alter graphics, boot, or install settings yet.
