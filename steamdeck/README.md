@@ -11,23 +11,41 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 - [x] Dedicated branch: `port/steamdeck-lcd`
 - [x] LCD-only target scope and conservative DMI matching
 - [x] Integrated LCD DMI recognition in the main host hardware detector (model label only)
-- [x] Integration regression test for Jupiter/LCD vs Galileo/OLED
 - [x] Read-only diagnostic inventory script
+- [x] Kernel config overlay tool for first-pass Deck driver requirements (not yet built/validated)
+- [x] Integration regression test for Jupiter/LCD vs Galileo/OLED
 - [ ] Verify DMI strings and PCI/USB inventory on physical LCD Deck
-- [ ] Kernel configuration and module/firmware coverage audit
+- [ ] Resolve kernel symbols with the exact Google kernel source and build/test modules
+- [ ] Audit firmware payload and Android userspace display/audio/input compatibility
 - [ ] Boot test with logs, display, input, audio, wireless
 - [ ] GPU/Vulkan, touchscreen, controller, suspend/resume validation
 - [ ] Deck-targeted image builder and install/update safeguards
 
-## Identification
+## Known LCD hardware targets
 
-The detection helper checks DMI vendor/product fields and accepts known Steam Deck/Jupiter strings.
-It intentionally does not match OLED identifiers. Detection is not enough to enable device-specific
-changes; each feature needs its own verified device evidence.
+The following IDs are reference targets from Linux hardware documentation, not observations from this user's Deck:
+- GPU: AMD Van Gogh / custom RDNA 2, PCI `1002:163f`
+- LCD Wi-Fi: Realtek RTL8822CE, PCI `10ec:c822`
+- LCD Bluetooth: USB `13d3:3553`
+- Audio coprocessor: AMD ACP, PCI `1022:15e2`
+- Touchscreen: FocalTech, I2C-HID `2808:1015`
+- Steam Deck controls: USB HID `28de:1205`
+- microSD reader: PCI `1217:8621`
+
+These IDs are useful for auditing modalias coverage, but a matching ID does not prove that the driver, firmware,
+Android input mapping, or HAL integration works in gbOS86. The LCD Wi-Fi driver path is expected to be rtw88/8822ce;
+Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm network IDs.
+
+## Kernel overlay
+
+`kernel/configure_steamdeck.py BASE.config OUT.config` applies a first-pass config overlay.
+Then run `make olddefconfig` in the exact kernel source tree and inspect the final config and module outputs.
+The overlay is deliberately not wired into the default build: it must not silently change generic laptop builds,
+and its symbols/dependencies still need verification against the pinned Android kernel tree.
 
 ## Detection tests
 
-From the repository root, run the helper and integration tests:
+From the repository root, run:
 
 ```sh
 sh steamdeck/tests/test_detect.sh
