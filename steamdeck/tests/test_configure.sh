@@ -24,5 +24,5 @@ if python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/broken2.config" >
   echo "FAIL: config checker accepted a disabled required symbol" >&2
   exit 1
 fi
-grep -qx 'CONFIG_LOCALVERSION="-test"' "$tmp/out.config"
+grep -qx 'CONFIG_LOCALVERSION="-gbos-decklcd"' "$tmp/out.config"
 echo "PASS: Deck config overlay preserves unrelated settings and applies driver requests"
