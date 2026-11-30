@@ -41,7 +41,7 @@ Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm 
 ## Kernel overlay
 
 `kernel/configure_steamdeck.py BASE.config OUT.config` applies a first-pass config overlay.
-Then run `make olddefconfig` in the exact kernel source tree and inspect the final config and module outputs. The helper test is `sh steamdeck/tests/test_configure.sh`.
+Then run `make olddefconfig` in the exact kernel source tree, followed by `python3 kernel/configure_steamdeck.py --check /path/to/resolved/.config`. The checker fails if any requested symbol is absent or resolves to a different value. The overlay now includes the Van Gogh ACP5x/Vangogh ASoC audio path and AMD PMC support; that is a config request, not proof that Deck audio or suspend works. The helper test is `sh steamdeck/tests/test_configure.sh`.
 The overlay is deliberately not wired into the default build: it must not silently change generic laptop builds,
 and its symbols/dependencies still need verification against the pinned Android kernel tree.
 
