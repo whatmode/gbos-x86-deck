@@ -10,6 +10,7 @@ import re
 import sys
 
 OVERRIDES = {
+    "LOCALVERSION": '"-gbos-decklcd"', "LOCALVERSION_AUTO": "n",
     "DRM": "y", "DRM_AMDGPU": "m", "DRM_AMD_DC": "y",
     "HID": "y", "HID_STEAM": "m", "HIDRAW": "y",
     "INPUT": "y", "INPUT_EVDEV": "y", "INPUT_UINPUT": "m",
