@@ -18,7 +18,9 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 - [ ] Verify DMI strings and PCI/USB inventory on physical LCD Deck
 - [ ] Resolve kernel symbols with the exact Google kernel source and build/test modules
 - [ ] Verify/backport AMDI0010 PSP arbitration only if the Deck controller requires it
-- [ ] Audit firmware payload and Android userspace display/audio/input compatibility
+- [x] Wire Deck firmware refresh to the completed module build (firmware requests are derived from actual `.ko` metadata)
+- [ ] Run the firmware refresh on a real Deck kernel build and review unresolved requests
+- [ ] Validate Android userspace display/audio/input compatibility
 - [ ] Boot test with logs, display, input, audio, wireless
 - [ ] GPU/Vulkan, touchscreen, controller, suspend/resume validation
 - [ ] Deck-targeted image builder and install/update safeguards
@@ -44,6 +46,8 @@ Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm 
 
 `kernel/configure_steamdeck.py BASE.config OUT.config` applies a first-pass config overlay.
 For the integrated build, set `GBOS_STEAMDECK_LCD=1` when invoking `kernel/build_kernel.sh`; it runs `olddefconfig` and the symbol checker automatically. For manual use, run `make olddefconfig` in the exact kernel source tree, followed by `python3 kernel/configure_steamdeck.py --check /path/to/resolved/.config`. The checker fails if any requested symbol is absent or resolves to a different value. The overlay now includes the Van Gogh ACP5x/Vangogh ASoC audio path and its SPI master dependency (the Jupiter machine driver selects the NAU8821 and CS35L41 codec drivers), AMD PMC, DesignWare core/platform I2C support, and the AMD PSP semaphore support symbols (`CRYPTO_DEV_CCP_DD`, `CRYPTO_DEV_SP_PSP`, `I2C_DESIGNWARE_AMDPSP`) alongside Steam controller force feedback. Important limitation: enabling those Kconfig symbols only compiles the semaphore support; the upstream DesignWare ACPI table currently marks `AMDI0010` with `ACCESS_INTR_MASK` alone, while the PSP arbitration flag is set for `AMDI0019`. The pinned Android kernel does not include that flag for `AMDI0010`. The Deck-only build now applies `steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch`, guarded by `GBOS_STEAMDECK_LCD=1` and checked with `git apply --check`; generic laptop builds are unchanged. This enables the existing PSP arbitration code path at the ACPI match layer, but successful PSP mailbox access and touchscreen operation still require a real Deck boot test. This is not yet proof of touchscreen operation. The helper test is `sh steamdeck/tests/test_configure.sh`.
+For Deck builds, `kernel/build_kernel.sh` now runs `tools/fetch_firmware.sh` after copying the newly built module tree into `usb/modules`. That script uses `tools/fw_wanted.py` to derive firmware requests from the actual module binaries, then merges the matching linux-firmware and SOF payloads into `usb/firmware`; this is intended to pick up Van Gogh `amdgpu`, RTL8822CE `rtw88`, and RTL Bluetooth requests without guessing filenames. The firmware fetch has not yet been executed against a compiled Deck module tree, so the resulting payload and unresolved-request report remain unverified. The first fetch can be large because the firmware source is a shallow linux-firmware clone and SOF bundle download.
+
 The overlay is wired into the kernel build only when `GBOS_STEAMDECK_LCD=1` is explicitly set. It is applied after the generic laptop profile, receives a distinct `-gbos-decklcd` kernel release suffix, and is checked after both `olddefconfig` passes. The check proves only that Kconfig retained the requested values; it does not prove that the drivers compile, bind, have firmware, or work with Android userspace. Do not flash or install the resulting image on internal storage before USB boot and recovery testing.
 
 ## Detection tests
