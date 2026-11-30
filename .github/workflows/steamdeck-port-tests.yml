@@ -22,6 +22,9 @@ jobs:
           sh steamdeck/tests/test_detect.sh
           sh steamdeck/tests/test_integrated_detect.sh
       - name: Run kernel config overlay tests
-        run: sh steamdeck/tests/test_configure.sh
+        run: |
+          sh steamdeck/tests/test_configure.sh
+          sh steamdeck/tests/test_build_profile.sh
+          for f in kernel/build_kernel.sh steamdeck/detect.sh steamdeck/collect.sh; do sh -n "$f"; done
       - name: Check Python syntax
         run: python3 -m py_compile kernel/configure_steamdeck.py
