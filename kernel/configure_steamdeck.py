@@ -36,17 +36,17 @@ OVERRIDES = {
 def parse(src):
     values = {}
     for line in src.splitlines():
-        m = re.match(r"CONFIG_(\\w+)=(.*)", line)
+        m = re.match(r"CONFIG_(\w+)=(.*)", line)
         if m:
             values[m.group(1)] = m.group(2)
         else:
-            m = re.match(r"# CONFIG_(\\w+) is not set", line)
+            m = re.match(r"# CONFIG_(\w+) is not set", line)
             if m:
                 values[m.group(1)] = "n"
     return values
 
 def render(values):
-    return "".join("# CONFIG_%s is not set\\n" % k if v == "n" else "CONFIG_%s=%s\\n" % (k, v)
+    return "".join("# CONFIG_%s is not set\n" % k if v == "n" else "CONFIG_%s=%s\n" % (k, v)
                    for k, v in sorted(values.items()))
 
 def main():
