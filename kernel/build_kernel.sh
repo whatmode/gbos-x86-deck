@@ -77,6 +77,17 @@ python3 \$P/sdw_link_skip.py /build/src > /dev/null
 python3 /host/kernel/isa_emu_patch/camera_7320.py /build/src
 P=/host/kernel/kernelsu sh /host/kernel/kernelsu/apply.sh | tail -2
 P=/host/kernel/surface sh /host/kernel/surface/apply.sh
+# The Deck LCD touchscreen shares the AMD AMDI0010 DesignWare I2C controller
+# with the PSP. Enable its arbitration semaphore only in the explicit Deck profile.
+if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
+  DECK_I2C_PATCH=/host/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch
+  git -C /build/src apply --check "$DECK_I2C_PATCH"
+  git -C /build/src apply "$DECK_I2C_PATCH"
+  grep -Fq '{ "AMDI0010", ACCESS_INTR_MASK | ARBITRATION_SEMAPHORE }' \
+    /build/src/drivers/i2c/busses/i2c-designware-platdrv.c \
+    || { echo "Steam Deck AMDI0010 PSP arbitration patch did not apply" >&2; exit 1; }
+  echo "Steam Deck LCD AMDI0010 PSP arbitration enabled"
+fi
 
 # 2. the config
 cp /cfg/base.config /build/out/.config
