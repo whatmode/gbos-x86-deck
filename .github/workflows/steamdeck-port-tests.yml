@@ -1,0 +1,27 @@
+name: Steam Deck LCD port checks
+
+on:
+  push:
+    branches: [port/steamdeck-lcd]
+  pull_request:
+    branches: [port/steamdeck-lcd]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3
+      - name: Run LCD detection tests
+        run: |
+          sh steamdeck/tests/test_detect.sh
+          sh steamdeck/tests/test_integrated_detect.sh
+      - name: Run kernel config overlay tests
+        run: sh steamdeck/tests/test_configure.sh
+      - name: Check Python syntax
+        run: python3 -m py_compile kernel/configure_steamdeck.py
