@@ -12,7 +12,7 @@ run_case() {
   # Source the helper in this shell so the fixture directory is unambiguous
   # and the test exercises the same public function used by integration.
   GBSD_DMI_DIR=$d
-  . "$ROOT/detect.sh"
+  . "$ROOT/../detect.sh"
   if gbos_is_steamdeck_lcd; then result=match; else result=no-match; fi
 
   rm -rf "$d"
