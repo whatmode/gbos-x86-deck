@@ -47,6 +47,18 @@ detect_host_hardware() {
     DETECTED_PRODUCT=$(sysctl -n hw.model 2>/dev/null)
   fi
 
+  # Steam Deck LCD identification is a conservative model override only.
+  # Do not enable Deck-specific driver or boot changes until those are separately validated.
+  DETECTED_STEAMDECK_LCD=0
+  if [ -f "steamdeck/detect.sh" ]; then
+    GBSD_DMI_DIR="$DMI_DIR" . steamdeck/detect.sh
+    if gbos_is_steamdeck_lcd; then
+      DETECTED_STEAMDECK_LCD=1
+      DETECTED_VENDOR="Valve"
+      DETECTED_PRODUCT="Steam Deck LCD"
+    fi
+  fi
+
   # Clean and combine vendor + product
   if [ -n "$DETECTED_VENDOR" ] && [ -n "$DETECTED_PRODUCT" ]; then
     # Format vendor: remove Inc., Corporation, etc.
