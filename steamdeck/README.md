@@ -10,6 +10,8 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 
 - [x] Dedicated branch: `port/steamdeck-lcd`
 - [x] LCD-only target scope and conservative DMI matching
+- [x] Integrated LCD DMI recognition in the main host hardware detector (model label only)
+- [x] Integration regression test for Jupiter/LCD vs Galileo/OLED
 - [x] Read-only diagnostic inventory script
 - [ ] Verify DMI strings and PCI/USB inventory on physical LCD Deck
 - [ ] Kernel configuration and module/firmware coverage audit
@@ -22,6 +24,17 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 The detection helper checks DMI vendor/product fields and accepts known Steam Deck/Jupiter strings.
 It intentionally does not match OLED identifiers. Detection is not enough to enable device-specific
 changes; each feature needs its own verified device evidence.
+
+## Detection tests
+
+From the repository root, run the helper and integration tests:
+
+```sh
+sh steamdeck/tests/test_detect.sh
+sh steamdeck/tests/test_integrated_detect.sh
+```
+
+The integrated detector labels the LCD Deck but deliberately does not alter graphics, boot, or install settings yet.
 
 ## Diagnostics
 
