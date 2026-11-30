@@ -9,6 +9,9 @@ grep -Fq 'configure_steamdeck.py --check /build/out/.config' "$BUILD"
 # Keep the default toolchain directory consistent with fetch_kernel_sources.sh.
 grep -Fq 'C=${CLANG_DIR:-/build/inputs/clang-r584948b}' "$BUILD"
 grep -Fq 'CLANG_DIR=clang-r584948b' "$ROOT/kernel/fetch_kernel_sources.sh"
+# Deck firmware is resolved only after the new module tree has been copied to usb/modules.
+grep -Fq 'sh "$ROOT/tools/fetch_firmware.sh" "$ROOT/build/dl"' "$BUILD"
+grep -Fq 'fw_wanted.py $REPO/usb/modules' "$ROOT/tools/fetch_firmware.sh"
 grep -Fq 'configure_steamdeck.py /build/out/.config /build/out/.config.deck' "$BUILD"
 # The AMDI0010 PSP arbitration quirk must remain Deck-only and fail closed if context drifts.
 grep -Fq 'DECK_I2C_PATCH=/host/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch' "$BUILD"
