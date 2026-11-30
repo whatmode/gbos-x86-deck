@@ -12,7 +12,8 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 - [x] LCD-only target scope and conservative DMI matching
 - [x] Integrated LCD DMI recognition in the main host hardware detector (model label only)
 - [x] Read-only diagnostic inventory script
-- [x] Kernel config overlay tool for first-pass Deck driver requirements (not yet built/validated)
+- [x] Kernel config overlay tool and post-`olddefconfig` symbol checker
+- [x] Explicit opt-in integration in `kernel/build_kernel.sh` (`GBOS_STEAMDECK_LCD=1`); generic builds remain unchanged
 - [x] Integration regression test for Jupiter/LCD vs Galileo/OLED
 - [ ] Verify DMI strings and PCI/USB inventory on physical LCD Deck
 - [ ] Resolve kernel symbols with the exact Google kernel source and build/test modules
@@ -41,9 +42,8 @@ Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm 
 ## Kernel overlay
 
 `kernel/configure_steamdeck.py BASE.config OUT.config` applies a first-pass config overlay.
-Then run `make olddefconfig` in the exact kernel source tree, followed by `python3 kernel/configure_steamdeck.py --check /path/to/resolved/.config`. The checker fails if any requested symbol is absent or resolves to a different value. The overlay now includes the Van Gogh ACP5x/Vangogh ASoC audio path and AMD PMC support; that is a config request, not proof that Deck audio or suspend works. The helper test is `sh steamdeck/tests/test_configure.sh`.
-The overlay is deliberately not wired into the default build: it must not silently change generic laptop builds,
-and its symbols/dependencies still need verification against the pinned Android kernel tree.
+For the integrated build, set `GBOS_STEAMDECK_LCD=1` when invoking `kernel/build_kernel.sh`; it runs `olddefconfig` and the symbol checker automatically. For manual use, run `make olddefconfig` in the exact kernel source tree, followed by `python3 kernel/configure_steamdeck.py --check /path/to/resolved/.config`. The checker fails if any requested symbol is absent or resolves to a different value. The overlay now includes the Van Gogh ACP5x/Vangogh ASoC audio path and AMD PMC support; that is a config request, not proof that Deck audio or suspend works. The helper test is `sh steamdeck/tests/test_configure.sh`.
+The overlay is wired into the kernel build only when `GBOS_STEAMDECK_LCD=1` is explicitly set. It is applied after the generic laptop profile, receives a distinct `-gbos-decklcd` kernel release suffix, and is checked after both `olddefconfig` passes. The check proves only that Kconfig retained the requested values; it does not prove that the drivers compile, bind, have firmware, or work with Android userspace. Do not flash or install the resulting image on internal storage before USB boot and recovery testing.
 
 ## Detection tests
 
