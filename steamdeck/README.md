@@ -42,7 +42,7 @@ Bluetooth is a separate USB function. Do not substitute OLED/Galileo's Qualcomm 
 ## Kernel overlay
 
 `kernel/configure_steamdeck.py BASE.config OUT.config` applies a first-pass config overlay.
-For the integrated build, set `GBOS_STEAMDECK_LCD=1` when invoking `kernel/build_kernel.sh`; it runs `olddefconfig` and the symbol checker automatically. For manual use, run `make olddefconfig` in the exact kernel source tree, followed by `python3 kernel/configure_steamdeck.py --check /path/to/resolved/.config`. The checker fails if any requested symbol is absent or resolves to a different value. The overlay now includes the Van Gogh ACP5x/Vangogh ASoC audio path and its SPI master dependency (the Jupiter machine driver selects the NAU8821 and CS35L41 codec drivers), AMD PMC, DesignWare core/platform I2C support for the touchscreen path, and Steam controller force feedback; that is a config request, not proof that Deck audio or suspend works. The helper test is `sh steamdeck/tests/test_configure.sh`.
+For the integrated build, set `GBOS_STEAMDECK_LCD=1` when invoking `kernel/build_kernel.sh`; it runs `olddefconfig` and the symbol checker automatically. For manual use, run `make olddefconfig` in the exact kernel source tree, followed by `python3 kernel/configure_steamdeck.py --check /path/to/resolved/.config`. The checker fails if any requested symbol is absent or resolves to a different value. The overlay now includes the Van Gogh ACP5x/Vangogh ASoC audio path and its SPI master dependency (the Jupiter machine driver selects the NAU8821 and CS35L41 codec drivers), AMD PMC, DesignWare core/platform I2C support, and the AMD PSP I2C semaphore path (`CRYPTO_DEV_CCP_DD`, `CRYPTO_DEV_SP_PSP`, `I2C_DESIGNWARE_AMDPSP`) for the Deck's AMDI0010 HID-over-I2C controller, plus Steam controller force feedback. The PSP options are checked after `olddefconfig`; if the pinned kernel's dependencies prevent them resolving, the Deck build stops rather than silently shipping a touchscreen profile without the requested arbitration path. The helper test is `sh steamdeck/tests/test_configure.sh`.
 The overlay is wired into the kernel build only when `GBOS_STEAMDECK_LCD=1` is explicitly set. It is applied after the generic laptop profile, receives a distinct `-gbos-decklcd` kernel release suffix, and is checked after both `olddefconfig` passes. The check proves only that Kconfig retained the requested values; it does not prove that the drivers compile, bind, have firmware, or work with Android userspace. Do not flash or install the resulting image on internal storage before USB boot and recovery testing.
 
 ## Detection tests
@@ -53,6 +53,7 @@ From the repository root, run:
 sh steamdeck/tests/test_detect.sh
 sh steamdeck/tests/test_integrated_detect.sh
 sh steamdeck/tests/test_configure.sh
+sh steamdeck/tests/test_build_profile.sh
 ```
 
 The integrated detector labels the LCD Deck but deliberately does not alter graphics, boot, or install settings yet.
