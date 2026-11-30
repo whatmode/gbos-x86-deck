@@ -19,7 +19,9 @@ OVERRIDES = {
     "CFG80211": "m", "MAC80211": "m",
     "USB_XHCI_HCD": "y", "USB_XHCI_PCI": "y", "USB_STORAGE": "y", "USB_UAS": "y",
     "USB_TYPEC": "m", "TYPEC": "m",
-    "THERMAL": "y", "HWMON": "y", "POWER_SUPPLY": "y",
+    "THERMAL": "y", "HWMON": "y", "POWER_SUPPLY": "y", "AMD_PMC": "m",
+    # Steam Deck LCD is Van Gogh; enable the ACP5x/Vangogh ASoC path as modules.
+    "SND_SOC_AMD_ACP5x": "m", "SND_SOC_AMD_VANGOGH_MACH": "m",
     "ACPI_BATTERY": "y", "ACPI_BUTTON": "y",
     "PM": "y", "PM_SLEEP": "y", "SUSPEND": "y", "FW_LOADER": "y",
 }
@@ -41,6 +43,16 @@ def render(values):
                    for k, v in sorted(values.items()))
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--check":
+        values = parse(open(sys.argv[2], encoding="utf-8").read())
+        bad = {k: (values.get(k, "n"), wanted) for k, wanted in OVERRIDES.items()
+               if values.get(k, "n") != wanted}
+        if bad:
+            for key, (actual, wanted) in sorted(bad.items()):
+                print(f"UNRESOLVED CONFIG_{key}: got {actual}, wanted {wanted}")
+            raise SystemExit(1)
+        print(f"PASS: all {len(OVERRIDES)} Steam Deck LCD config requests resolved")
+        return
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     values = parse(open(sys.argv[1], encoding="utf-8").read())
