@@ -2,7 +2,8 @@
 """Apply a conservative Steam Deck LCD kernel config overlay.
 
 Usage: configure_steamdeck.py BASE.config OUT.config
-Run the kernel tree's olddefconfig afterwards and inspect the resolved symbols.
+       configure_steamdeck.py --check RESOLVED.config
+Run olddefconfig first, then use --check to verify the resolved symbols.
 This does not fetch firmware, build modules, or claim the overlay is validated.
 """
 import re
