@@ -22,8 +22,30 @@ grep -qx 'CONFIG_AMD_IOMMU=y' "$tmp/out.config"
 grep -qx 'CONFIG_CRYPTO_DEV_CCP_DD=y' "$tmp/out.config"
 grep -qx 'CONFIG_CRYPTO_DEV_SP_PSP=y' "$tmp/out.config"
 grep -qx 'CONFIG_I2C_DESIGNWARE_AMDPSP=y' "$tmp/out.config"
-python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/out.config"
-cp "$tmp/out.config" "$tmp/broken.config"
+grep -qx 'CONFIG_CRYPTO_DEV_CCP=y' "$tmp/out.config"
+grep -qx 'CONFIG_BT_HCIBTUSB_RTL=y' "$tmp/out.config"
+# The overlay alone is not a resolved config: the selected dependencies only appear after olddefconfig, and --check
+# must refuse a config where they are missing.
+if python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/out.config" >"$tmp/unresolved.txt" 2>&1; then
+  echo "FAIL: config checker accepted a config without the selected Deck dependencies" >&2
+  exit 1
+fi
+grep -q 'UNRESOLVED CONFIG_SND_SOC_NAU8821' "$tmp/unresolved.txt"
+grep -q 'UNRESOLVED CONFIG_RTW88_8822C' "$tmp/unresolved.txt"
+# Simulate what olddefconfig derives from the selects, then the check must pass.
+cp "$tmp/out.config" "$tmp/resolved.config"
+for s in SND_SOC SND_AMD_ACP_CONFIG SND_SOC_NAU8821 SND_SOC_CS35L41_SPI SND_SOC_MAX98388 RTW88_CORE RTW88_8822C I2C_HID_CORE; do
+  echo "CONFIG_$s=m" >> "$tmp/resolved.config"
+done
+echo "CONFIG_INPUT_FF_MEMLESS=y" >> "$tmp/resolved.config"
+python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/resolved.config"
+# A select that resolves to n (e.g. the pinned kernel's machine driver no longer selects the speaker amp) must fail.
+sed 's/^CONFIG_SND_SOC_CS35L41_SPI=m$/# CONFIG_SND_SOC_CS35L41_SPI is not set/' "$tmp/resolved.config" > "$tmp/noamp.config"
+if python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/noamp.config" >/dev/null 2>&1; then
+  echo "FAIL: config checker accepted an unselected CS35L41 amp driver" >&2
+  exit 1
+fi
+cp "$tmp/resolved.config" "$tmp/broken.config"
 sed 's/^CONFIG_SND_SOC_AMD_ACP5x=m$/# CONFIG_SND_SOC_AMD_ACP5x is not set/' "$tmp/broken.config" > "$tmp/broken2.config"
 if python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/broken2.config" >/dev/null 2>&1; then
   echo "FAIL: config checker accepted a disabled required symbol" >&2

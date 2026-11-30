@@ -2,6 +2,8 @@
 # Fetch the firmware gbOS86 ships for generic Intel gen6+ laptops from kernel.org's linux-firmware and trim it
 # to the chips the kernel #31 drivers cover. Output: usb/firmware/ (merged; existing files are kept).
 #   tools/fetch_firmware.sh [WORKDIR]      (WORKDIR defaults to a temp dir; the clone is ~1.5 GB, the result ~100 MB)
+#   GBOS_FW_REQUIRE_MODULES=1 fails before any firmware file is checked out when usb/modules holds no kernel module (the Deck profile
+#   sets it through steamdeck/refresh_firmware.sh: an empty tree would otherwise resolve to no module firmware at all).
 set -e
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 W=${1:-$(mktemp -d)}
@@ -45,6 +47,14 @@ fi
 cd $W/fw
 git ls-tree -r --name-only HEAD > $W/all.txt
 git rev-parse HEAD > $W/commit.txt
+# Everything the module tree asks for (MODULE_FIRMWARE read from the module files): amdgpu, r8169/r8152, btmtk, mt76, ...
+# Resolved here, outside the pipeline below, so a failure of fw_wanted.py stops the script (set -e does not see a failure
+# in the middle of a pipeline).
+git show HEAD:WHENCE > $W/WHENCE
+FW_WANTED_FLAGS=
+[ "${GBOS_FW_REQUIRE_MODULES:-0}" != 1 ] || FW_WANTED_FLAGS=--require-modules
+python3 -I $REPO/tools/fw_wanted.py $REPO/usb/modules $W/all.txt $W/WHENCE $FW_WANTED_FLAGS > $W/modules-want.txt
+python3 -I $REPO/tools/fw_wanted.py $REPO/usb/modules $W/all.txt $W/WHENCE --unresolved $FW_WANTED_FLAGS > $W/unresolved.txt
 # newest N files per family (sorted by name, so the highest API number wins); iwlwifi falls back to older ones.
 g() { grep "$@" $W/all.txt || true; }
 {
@@ -92,11 +102,9 @@ g() { grep "$@" $W/all.txt || true; }
   g -E '^realtek/rt1320/'
   g -E '^rtw89/'
   # Intel sensor hub (ISH): the BIOS can also load it, the files in intel/ish/ are for boards that need the OS to.
-  # Everything the shipped kernel modules ask for (MODULE_FIRMWARE read from the .ko files): amdgpu, r8169/r8152, btmtk, mt76, ...
-  git show HEAD:WHENCE > $W/WHENCE
-  python3 -I $REPO/tools/fw_wanted.py $REPO/usb/modules $W/all.txt $W/WHENCE
+  # Everything the shipped kernel modules ask for (resolved above into modules-want.txt).
+  cat $W/modules-want.txt
 } | grep -v ' ' | sort -u > $W/want.txt
-python3 -I $REPO/tools/fw_wanted.py $REPO/usb/modules $W/all.txt $W/WHENCE --unresolved > $W/unresolved.txt
 echo "modules ask for $(wc -l < $W/unresolved.txt | tr -d ' ') names linux-firmware does not have (see $W/unresolved.txt; older/pre-production chips, SDIO boards)"
 tr '\n' '\0' < $W/want.txt | xargs -0 git checkout HEAD --
 mkdir -p $OUT

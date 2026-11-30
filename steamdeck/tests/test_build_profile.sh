@@ -10,8 +10,15 @@ grep -Fq 'configure_steamdeck.py --check /build/out/.config' "$BUILD"
 grep -Fq 'C=${CLANG_DIR:-/build/inputs/clang-r584948b}' "$BUILD"
 grep -Fq 'CLANG_DIR=clang-r584948b' "$ROOT/kernel/fetch_kernel_sources.sh"
 # Deck firmware is resolved only after the new module tree has been copied to usb/modules.
-grep -Fq 'sh "$ROOT/tools/fetch_firmware.sh" "$ROOT/build/dl"' "$BUILD"
+grep -Fq 'sh "$ROOT/steamdeck/refresh_firmware.sh" "$ROOT/build/dl"' "$BUILD"
 grep -Fq 'fw_wanted.py $REPO/usb/modules' "$ROOT/tools/fetch_firmware.sh"
+# The refresh comes after the module tree is copied, depmod-checked and build-ID stamped (the docker heredoc ends first).
+copy_line=$(grep -n 'cp -a /build/modroot_all/lib/modules /host/usb/modules/lib/' "$BUILD" | cut -d: -f1)
+id_line=$(grep -n 'module_build_id.sh' "$BUILD" | head -1 | cut -d: -f1)
+fw_line=$(grep -n 'steamdeck/refresh_firmware.sh' "$BUILD" | tail -1 | cut -d: -f1)
+[ "$copy_line" -lt "$fw_line" ] && [ "$id_line" -lt "$fw_line" ] || { echo "FAIL: Deck firmware refresh runs before the module tree is in place" >&2; exit 1; }
+# fw_wanted.py runs outside a pipeline in fetch_firmware.sh, so set -e sees its failure.
+grep -Fq 'FW_WANTED_FLAGS > $W/modules-want.txt' "$ROOT/tools/fetch_firmware.sh"
 grep -Fq 'configure_steamdeck.py /build/out/.config /build/out/.config.deck' "$BUILD"
 # The AMDI0010 PSP arbitration quirk must remain Deck-only and fail closed if context drifts.
 grep -Fq 'DECK_I2C_PATCH=/host/steamdeck/patches/0001-i2c-designware-amdi0010-psp-arbitration.patch' "$BUILD"

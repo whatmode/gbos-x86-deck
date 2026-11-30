@@ -150,9 +150,10 @@ EOF
 
 # Deck firmware must be resolved from the freshly built module tree. The generic
 # firmware payload may predate this kernel and omit Van Gogh/RTL8822CE requests.
+# steamdeck/refresh_firmware.sh checks that usb/modules is the one Deck release with its driver modules before it downloads
+# anything, and reuses build/dl, so the firmware step can be repeated on its own without a kernel rebuild.
 if [ "${GBOS_STEAMDECK_LCD:-0}" = 1 ]; then
-  mkdir -p "$ROOT/build/dl"
-  sh "$ROOT/tools/fetch_firmware.sh" "$ROOT/build/dl"
+  sh "$ROOT/steamdeck/refresh_firmware.sh" "$ROOT/build/dl"
   echo "Steam Deck firmware refreshed from the built module tree"
 fi
 

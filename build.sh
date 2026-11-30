@@ -196,6 +196,8 @@ have_mods() {
     [ -f "usb/modules/lib/modules/${KREL%+}/kernel/drivers/iio/accel/hid-sensor-accel-3d.ko" ]
   }
 }
+# A Steam Deck LCD kernel build (-gbos-decklcd) in usb/ is not a missing module tree: stop instead of replacing it below.
+sh steamdeck/guard_laptop_build.sh usb || exit 1
 have_swr() { [ -f usb/patched/vulkan.swiftshader.so ]; }
 want_radv() { [ -n "$RADV_SHA" ] && [ "${GBOS_RADV:-1}" != 0 ] && [ ! -f usb/patched/vulkan.radv.so ]; }
 have_ksu() { [ -f usb/ksu/manager.apk ] && [ -f usb/ksu/ksud ]; }
