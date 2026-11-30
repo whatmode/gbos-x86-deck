@@ -1,6 +1,8 @@
 #!/bin/sh
 # Fast deploy to a mounted gbOS86 stick: copies only the files that differ from usb/ (small scripts and patches), removes files the project no longer ships, verifies every copied file after a remount, ejects.
-# Takes seconds. It never touches the big/rarely changing items (super.img, firmware/, bootdisk.img; modules/ only when it is another kernel build's), the kernel
+# Takes seconds. It normally leaves large firmware/ alone, but syncs it for a Deck LCD kernel because that profile rebuilds
+# firmware from its actual modules. It also leaves super.img and bootdisk.img alone; modules/ only when it is another kernel build's.
+# The kernel
 # (EFI partition) or the stick's own gbos.cfg; use build.sh / the image for those.
 # Usage: tools/deploy_stick.sh [--no-eject] [--over-set] [VOLUME]      (VOLUME defaults to /Volumes/GBOS)
 # A stick with gbos/system.manifest holds a published update set (docs/system-update.md): copying files over it makes it no longer that
@@ -27,12 +29,21 @@ put() {  # put SRC DST(relative to gbos/): copy when different (DRY=1: only list
   fi
 }
 
+is_deck_kernel() {
+  R=$(ls "$U/modules/lib/modules" 2>/dev/null | head -1)
+  case "$R" in *-gbos-decklcd) return 0 ;; *) return 1 ;; esac
+}
+
 put_all() {
 for f in hook.sh stick_fat.sh optimize.sh install.sh aidiag.sh native_zygote.sh early_patch.sh sensor_vendor_overlay.sh sensor_trial_diag.sh tablet_mode.sh sensordiag.sh hwdetect.sh mask_vendor_modules.sh apex_patch.sh crossystem libkm_compat.so system_ext_manifest.xml soft_gk gbos_fp sysupdate.sh sysupdate.pub report.pub gbos86-updater.apk; do put "$U/$f" "$f"; done
 for d in patched audio installer kmod ksu a11y surface thermal camera display; do
   [ -d "$U/$d" ] || continue
   (cd "$U" && find "$d" -type f ! -name '.DS_Store') | while read -r f; do put "$U/$f" "$f"; done
 done
+# The Deck profile's firmware is derived from its newly built modules; don't leave a stale generic payload on its USB stick.
+if is_deck_kernel && [ -d "$U/firmware" ]; then
+  (cd "$U" && find firmware -type f ! -name '.DS_Store') | while read -r f; do put "$U/$f" "$f"; done
+fi
 }
 if [ -f "$G/system.manifest" ] && [ $OVERSET = 0 ]; then
   DRY=1 put_all; DRY=0
