@@ -35,6 +35,8 @@ OVERRIDES = {
     # Steam Deck LCD is Van Gogh; enable the ACP5x/Vangogh ASoC path as modules.
     "SND_SOC_AMD_ACP5x": "m", "SND_SOC_AMD_VANGOGH_MACH": "m",
     "ACPI_BATTERY": "y", "ACPI_BUTTON": "y",
+    # ZRAM swap avoids SD-backed swap writes; the service uses zstd compression.
+    "ZRAM": "m", "ZSTD_COMPRESS": "y",
     "PM": "y", "PM_SLEEP": "y", "SUSPEND": "y", "FW_LOADER": "y",
 }
 
