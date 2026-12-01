@@ -24,7 +24,7 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 - [ ] Boot test with logs, display, input, audio, wireless
 - [ ] GPU/Vulkan, touchscreen, controller, suspend/resume validation
 - [x] Deck USB live test image builder (live only, no installer) and guard in `tools/make_gbos86_image.sh`
-- [x] Architecture-matched raw microSD wrapper (`steamdeck/make_sd_test_image.sh`) with GPT/EFI/GBOS volume checks
+- [x] Architecture-matched raw microSD wrapper (`steamdeck/make_sd_test_image.sh`) with GPT/EFI/GBOS volume checks\n- [x] Preflight, read-only Android image verifier, checksum/provenance manifest\n- [x] Manual self-hosted Actions image build workflow and runner setup helper\n- [x] Read-only boot report collector (PCI, SD block/mount, display, audio, input, RFKill)
 - [ ] Run the image builder with actual Deck kernel + GBOS payload and inspect `.img`
 - [ ] Boot microSD image on physical LCD Deck and validate hardware
 
