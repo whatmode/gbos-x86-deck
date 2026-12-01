@@ -34,7 +34,8 @@ jobs:
           sh steamdeck/tests/test_sd_image_builder.sh
           sh steamdeck/tests/test_sd_image_verifier.sh
           sh steamdeck/tests/test_sd_android_image_wrapper.sh
-          for f in kernel/build_kernel.sh tools/deploy_stick.sh tools/fetch_firmware.sh build.sh steamdeck/detect.sh steamdeck/collect.sh steamdeck/refresh_firmware.sh steamdeck/guard_laptop_build.sh steamdeck/make_usb_test_image.sh tools/make_gbos86_image.sh steamdeck/sd-firstboot-growroot.sh steamdeck/gbos-sd-zram.sh steamdeck/make_sd_test_image.sh; do sh -n "$f"; done
+          sh steamdeck/tests/test_sd_image_preflight.sh
+          for f in kernel/build_kernel.sh tools/deploy_stick.sh tools/fetch_firmware.sh build.sh steamdeck/detect.sh steamdeck/collect.sh steamdeck/refresh_firmware.sh steamdeck/guard_laptop_build.sh steamdeck/make_usb_test_image.sh tools/make_gbos86_image.sh steamdeck/sd-firstboot-growroot.sh steamdeck/gbos-sd-zram.sh steamdeck/make_sd_test_image.sh steamdeck/sd_image_preflight.sh; do sh -n "$f"; done
           bash -n steamdeck/build_sd_image.sh
           bash -n steamdeck/verify_sd_image.sh
       - name: Check Python syntax
