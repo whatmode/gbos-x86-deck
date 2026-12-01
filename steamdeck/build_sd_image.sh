@@ -82,8 +82,8 @@ search --no-floppy --fs-uuid --set=boot $ESP_UUID
 set timeout=3
 set default=0
 menuentry 'GBOS Steam Deck LCD (microSD)' {
-  linux (\\$boot)/vmlinuz root=PARTUUID=$ROOT_PARTUUID rootfstype=ext4 rootwait rw
-  initrd (\\$boot)/initrd.img
+  linux (\$boot)/vmlinuz root=PARTUUID=$ROOT_PARTUUID rootfstype=ext4 rootwait rw
+  initrd (\$boot)/initrd.img
 }
 GRUB
 sudo grub-install --target=x86_64-efi --efi-directory="$MNT_ESP" --boot-directory="$MNT_ESP/boot" --removable --no-nvram --recheck
