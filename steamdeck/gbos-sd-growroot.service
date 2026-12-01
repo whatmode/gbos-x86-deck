@@ -1,0 +1,13 @@
+[Unit]
+Description=Expand GBOS microSD root filesystem on first boot
+ConditionPathExists=/etc/gbos-sd-image
+After=local-fs.target
+RequiresMountsFor=/
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gbos-sd-firstboot-growroot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
