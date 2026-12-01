@@ -23,7 +23,13 @@ sudo apt-get install -y parted gdisk util-linux dosfstools e2fsprogs rsync grub-
 sh steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR dist/gbos-deck-lcd.img 8192
 ```
 
-The script requires sudo for loop devices, formatting and mounts. It creates a file only, never writes to a selected physical disk. It refuses an existing output file; intentionally remove/rename the old artifact first. After a successful build it writes `IMAGE.sha256`.
+The script requires sudo for loop devices, formatting and mounts. It creates a file only, never writes to a selected physical disk. It refuses an existing output file; intentionally remove/rename the old artifact first. After a successful build it writes `IMAGE.sha256`. Run the read-only structural verifier after packaging:
+
+```sh
+sh steamdeck/verify_sd_image.sh dist/gbos-deck-lcd.img
+```
+
+The verifier attaches a read-only loop device and mounts both partitions read-only. It checks GPT integrity, partition types, the EFI fallback executable and PE/EFI type, GRUB root PARTUUID, generated fstab root and ESP PARTUUIDs, first-boot scripts/units and enabled symlinks. It prints the image checksum. It does not boot the image or certify Deck hardware compatibility.
 
 The ESP contains `vmlinuz`, `initrd.img`, GRUB configuration and the removable fallback `EFI/BOOT/BOOTX64.EFI`. GRUB loads from the ESP using its FAT UUID; Linux root discovery uses `root=PARTUUID=...` and `rootwait`. The image rootfs fstab is generated with actual partition UUIDs.
 
