@@ -33,9 +33,11 @@ jobs:
           test -d "$PAYLOAD_ROOT/usb/firmware"
           test -f "$PAYLOAD_ROOT/super.img"
           test -f "$PAYLOAD_ROOT/super.layout"
-          mkdir -p build
+          test -f "$PAYLOAD_ROOT/build/dl/steamdeck-firmware-report.tsv"
+          mkdir -p build/dl
           cp --reflink=auto "$PAYLOAD_ROOT/super.img" build/super.img
           cp "$PAYLOAD_ROOT/super.layout" build/super.layout
+          cp "$PAYLOAD_ROOT/build/dl/steamdeck-firmware-report.tsv" build/dl/steamdeck-firmware-report.tsv
       - name: Preflight image inputs and storage
         shell: bash
         run: |
