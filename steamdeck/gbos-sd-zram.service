@@ -1,0 +1,11 @@
+[Unit]
+Description=Configure zram swap for GBOS microSD installation
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gbos-sd-zram
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
