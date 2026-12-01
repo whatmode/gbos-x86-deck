@@ -12,7 +12,7 @@ if [ "$#" -ge 4 ]; then SIZE_MIB=$4; fi
 ESP_MIB=512
 die() { echo "build_sd_image.sh: ERROR: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || die "missing host tool: $1"; }
-for cmd in parted sgdisk losetup mkfs.vfat mkfs.ext4 blkid rsync grub-install mount umount sha256sum; do need "$cmd"; done
+for cmd in sudo udevadm truncate parted sgdisk losetup mkfs.vfat mkfs.ext4 blkid rsync grub-install mount umount sha256sum tee install; do need "$cmd"; done
 [ -d "$ROOTFS" ] || die "rootfs directory missing"
 [ -d "$BOOT_FILES" ] || die "boot files directory missing"
 [ -f "$BOOT_FILES/vmlinuz" ] || die "boot dir must contain vmlinuz"
