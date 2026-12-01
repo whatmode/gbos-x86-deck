@@ -19,6 +19,9 @@ for cmd in parted sgdisk losetup mkfs.vfat mkfs.ext4 blkid rsync grub-install mo
 [ -f "$BOOT_FILES/initrd.img" ] || die "boot dir must contain initrd.img"
 [ -d "$ROOTFS/etc" ] && [ -d "$ROOTFS/usr" ] || die "rootfs is incomplete"
 [ -d "$ROOTFS/usr/lib/systemd" ] || [ -d "$ROOTFS/lib/systemd" ] || die "rootfs must be systemd-based"
+for binary in growpart resize2fs zramctl swapon modprobe; do
+  [ -x "$ROOTFS/usr/bin/$binary" ] || [ -x "$ROOTFS/usr/sbin/$binary" ] || [ -x "$ROOTFS/bin/$binary" ] || [ -x "$ROOTFS/sbin/$binary" ] || die "rootfs missing firstboot dependency: $binary"
+done
 case "$SIZE_MIB" in ''|*[!0-9]*) die "image size must be integer MiB" ;; esac
 [ "$SIZE_MIB" -gt "$((ESP_MIB + 128))" ] || die "image too small"
 case "$OUT" in /dev/*) die "output must be a regular file path" ;; esac
