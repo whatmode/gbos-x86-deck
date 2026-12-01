@@ -4,6 +4,10 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 OUT=${1:-$ROOT/dist}
+command -v realpath >/dev/null 2>&1 || { echo "realpath is required" >&2; exit 1; }
+OUT=$(realpath -m "$OUT")
+case "$OUT" in /dev|/dev/*|/proc|/proc/*|/sys|/sys/*|/run|/run/*) echo "Refusing unsafe output directory: $OUT" >&2; exit 1 ;; esac
+[ "$OUT" != "/" ] || { echo "Refusing filesystem root as output directory" >&2; exit 1; }
 mkdir -p "$OUT"
 sh "$ROOT/steamdeck/sd_image_preflight.sh" "$OUT"
 TMP=$(mktemp -d "$OUT/.deck-sd-build.XXXXXX")
