@@ -37,18 +37,21 @@ ROOT_TYPE=$(sudo blkid -s TYPE -o value "$ROOT")
 [ "$ROOT_TYPE" = ext4 ] || die "partition 2 is not ext4"
 ROOT_PARTUUID=$(sudo blkid -s PARTUUID -o value "$ROOT")
 ESP_UUID=$(sudo blkid -s UUID -o value "$ESP")
-[ -n "$ROOT_PARTUUID" ] && [ -n "$ESP_UUID" ] || die "partition IDs unavailable"
+ESP_PARTUUID=$(sudo blkid -s PARTUUID -o value "$ESP")
+[ -n "$ROOT_PARTUUID" ] && [ -n "$ESP_UUID" ] && [ -n "$ESP_PARTUUID" ] || die "partition IDs unavailable"
 sudo mount -o ro "$ESP" "$MNT_ESP"; mounted_esp=1
 sudo mount -o ro,noload "$ROOT" "$MNT_ROOT"; mounted_root=1
 EFI="$MNT_ESP/EFI/BOOT/BOOTX64.EFI"
 [ -f "$EFI" ] || die "UEFI removable fallback executable missing"
 [ "$(head -c 2 "$EFI")" = "MZ" ] || die "fallback EFI does not have PE/COFF MZ signature"
+file "$EFI" | grep -qi "PE32.*EFI" || die "fallback file is not recognized as an EFI application"
 GRUBCFG="$MNT_ESP/boot/grub/grub.cfg"
 [ -f "$GRUBCFG" ] || die "GRUB config missing"
 grep -q "root=PARTUUID=$ROOT_PARTUUID" "$GRUBCFG" || die "GRUB root PARTUUID does not match root partition"
 FSTAB="$MNT_ROOT/etc/fstab"
 [ -f "$FSTAB" ] || die "rootfs fstab missing"
 grep -q "^PARTUUID=$ROOT_PARTUUID / ext4 " "$FSTAB" || die "fstab root PARTUUID does not match"
+grep -q "^PARTUUID=$ESP_PARTUUID /boot vfat " "$FSTAB" || die "fstab ESP PARTUUID does not match"
 sudo test -f "$MNT_ROOT/etc/gbos-sd-image"
 sudo test -f "$MNT_ROOT/usr/local/sbin/gbos-sd-firstboot-growroot"
 sudo test -f "$MNT_ROOT/usr/local/sbin/gbos-sd-zram"
