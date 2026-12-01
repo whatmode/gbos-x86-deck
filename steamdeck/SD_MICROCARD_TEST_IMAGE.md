@@ -8,6 +8,14 @@ This is the architecture-matched image path for the GBOS86 Android payload. It r
 sh steamdeck/make_sd_test_image.sh dist
 ```
 
+The wrapper first runs a no-image preflight:
+
+```sh
+sh steamdeck/sd_image_preflight.sh dist
+```
+
+This checks the Deck kernel/module/firmware audit, Android super-image inputs, host tools and free-space estimate; it creates no image.
+
 The script:
 - Uses `steamdeck/make_usb_test_image.sh` (Deck kernel/profile, firmware and module checks; excludes the installer).
 - Builds the existing standard GPT layout: partition 1 is the EFI FAT32 volume (starts at sector 2048; 256 MiB), partition 2 is the GBOS FAT32 live payload (label GBOS; starts at sector 526336; 6 GiB).
