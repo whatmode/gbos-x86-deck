@@ -1,10 +1,12 @@
 #!/bin/bash
-# EXPERIMENTAL generic systemd-rootfs image builder. Not the GBOS86 Android image architecture.\n# File-only GPT image builder for generic Steam Deck LCD SD experiments.
+# EXPERIMENTAL generic systemd-rootfs image builder. Not the GBOS86 Android image architecture.
+# File-only GPT image builder for generic Steam Deck LCD SD experiments.
 # Usage: steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR OUTPUT.img [SIZE_MIB]
 set -Eeuo pipefail
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 if [ "$#" -lt 3 ]; then echo "Usage: $0 ROOTFS_DIR BOOT_FILES_DIR OUTPUT.img [SIZE_MIB]" >&2; exit 2; fi
-[ "${GBOS_SD_SYSTEMD_EXPERIMENT:-0}" = 1 ] || { echo "This systemd-rootfs image builder is experimental and is not GBOS86 Android. Set GBOS_SD_SYSTEMD_EXPERIMENT=1 to opt in." >&2; exit 2; }\nROOTFS=$1
+[ "${GBOS_SD_SYSTEMD_EXPERIMENT:-0}" = 1 ] || { echo "This systemd-rootfs image builder is experimental and is not GBOS86 Android. Set GBOS_SD_SYSTEMD_EXPERIMENT=1 to opt in." >&2; exit 2; }
+ROOTFS=$1
 BOOT_FILES=$2
 OUT=$3
 SIZE_MIB=8192
