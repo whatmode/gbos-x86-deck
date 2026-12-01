@@ -1,6 +1,6 @@
 # Steam Deck LCD microSD test image (GBOS86 Android stage0)
 
-This is the architecture-matched image path for the GBOS86 Android payload. It reuses the existing Deck live-USB assembler and wraps its raw GPT output for removable microSD testing. It is distinct from the experimental ext4/systemd image builder.
+This is the architecture-matched image path for the GBOS86 Android payload. It uses the Android-stage0 live volume layout; the ext4/systemd resize and zram services from the generic experiment are not part of this image. It reuses the existing Deck live-USB assembler and wraps its raw GPT output for removable microSD testing. It is distinct from the experimental ext4/systemd image builder.
 
 ## Build
 
