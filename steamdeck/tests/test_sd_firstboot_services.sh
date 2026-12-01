@@ -51,6 +51,45 @@ grep -q 'lsblk -no TYPE' "$GROW"
 grep -q 'lsblk -no PARTN' "$GROW"
 grep -q 'growpart "$DISK" "$PART"' "$GROW"
 grep -q 'resize2fs "$ROOT_REAL"' "$GROW"
+# Mock root expansion commands; verify marker refusal and the exact discovered partition.
+mkdir -p "$TMP/growbin"
+cat > "$TMP/growbin/findmnt" <<'STUB'
+#!/bin/sh
+case "$*" in *FSTYPE*) echo ext4 ;; *SOURCE*) echo /dev/root ;; esac
+STUB
+cat > "$TMP/growbin/readlink" <<'STUB'
+#!/bin/sh
+echo /dev/mmcblk0p2
+STUB
+cat > "$TMP/growbin/lsblk" <<'STUB'
+#!/bin/sh
+case "$*" in *TYPE*) echo part ;; *PARTN*) echo 2 ;; *PKNAME*) echo mmcblk0 ;; esac
+STUB
+cat > "$TMP/growbin/growpart" <<'STUB'
+#!/bin/sh
+echo "growpart $*" >> "$LOG"
+STUB
+cat > "$TMP/growbin/resize2fs" <<'STUB'
+#!/bin/sh
+echo "resize2fs $*" >> "$LOG"
+STUB
+chmod +x "$TMP/growbin/"*
+MARKER="$TMP/image-marker"
+: > "$LOG"
+if PATH="$TMP/growbin:$PATH" GBOS_SD_IMAGE_MARKER="$MARKER" sh "$GROW" >/dev/null 2>&1; then
+  echo "FAIL: growroot ran without the SD image marker" >&2
+  exit 1
+fi
+touch "$MARKER"
+PATH="$TMP/growbin:$PATH" GBOS_SD_IMAGE_MARKER="$MARKER" sh "$GROW"
+grep -q '^growpart /dev/mmcblk0 2
+
+echo "Steam Deck SD firstboot service tests: PASS"
+ "$LOG"
+grep -q '^resize2fs /dev/mmcblk0p2
+
+echo "Steam Deck SD firstboot service tests: PASS"
+ "$LOG"
 sh -n "$ROOT/steamdeck/gbos-sd-zram.sh"
 sh -n "$GROW"
 
