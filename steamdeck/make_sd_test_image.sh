@@ -35,5 +35,6 @@ mdir -i "$IMG@@$GBOS_OFFSET" ::/gbos/super.img >/dev/null
 mv "$IMG" "$FINAL"
 rm -f "$IMG.sha256"
 (cd "$OUT" && sha256sum "$(basename "$FINAL")" > "$(basename "$FINAL").sha256")
+sh "$ROOT/steamdeck/verify_sd_android_image.sh" "$FINAL"
 echo "Raw GBOS Deck LCD microSD test image: $FINAL"
 echo "Not boot-tested on physical Steam Deck. Use balenaEtcher; preserve SteamOS internal storage."
