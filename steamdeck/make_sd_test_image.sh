@@ -36,5 +36,6 @@ mv "$IMG" "$FINAL"
 rm -f "$IMG.sha256"
 (cd "$OUT" && sha256sum "$(basename "$FINAL")" > "$(basename "$FINAL").sha256")
 sh "$ROOT/steamdeck/verify_sd_android_image.sh" "$FINAL"
+sh "$ROOT/steamdeck/write_sd_image_manifest.sh" "$FINAL" "$U/out/BOOTX64.EFI" "$ROOT"
 echo "Raw GBOS Deck LCD microSD test image: $FINAL"
 echo "Not boot-tested on physical Steam Deck. Use balenaEtcher; preserve SteamOS internal storage."
