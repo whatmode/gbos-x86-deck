@@ -34,6 +34,6 @@ The removable UEFI boot path launches the Deck kernel with its embedded stage0 i
 3. Shut down the Deck completely; insert the card.
 4. Hold Volume Down and press Power to enter Boot Manager.
 5. Select the removable EFI/microSD boot entry if offered.
-6. Capture boot logs and validate display, input, Wi-Fi/BT, audio, suspend, power and thermals.
+6. Capture boot logs and validate display, input, Wi-Fi/BT, audio, suspend, power and thermals. On the booted GBOS system, run `sh steamdeck/collect_sd_boot_report.sh` (or copy the script to the device) to collect a filtered diagnostic bundle. It excludes userdata and logcat and redacts MAC-like strings; review before sharing.
 
 **This image is not installer-enabled and is intended for live testing only.** It is not yet physically boot-tested on a Deck LCD. Do not install to the SteamOS internal drive. A successful build or static check is not a hardware boot pass.
