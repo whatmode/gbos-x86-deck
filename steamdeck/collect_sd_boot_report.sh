@@ -35,6 +35,12 @@ cat /proc/asound/cards 2>/dev/null > "$REPORT/alsa-cards.txt" || true
 cat /sys/power/mem_sleep 2>/dev/null > "$REPORT/mem-sleep.txt" || true
 ls /sys/class/drm 2>/dev/null > "$REPORT/drm-devices.txt" || true
 ls /sys/class/mmc_host 2>/dev/null > "$REPORT/mmc-hosts.txt" || true
+cat /proc/partitions 2>/dev/null > "$REPORT/partitions.txt" || true
+# Block device names and mount labels are useful for confirming that the microSD was detected.
+ls /sys/class/block 2>/dev/null > "$REPORT/block-devices.txt" || true
+cat /proc/mounts 2>/dev/null | grep -Ei "mmc|/gbos|vfat|fat" > "$REPORT/relevant-mounts.txt" || true
+if command -v findfs >/dev/null 2>&1; then findfs LABEL=GBOS 2>/dev/null > "$REPORT/gbos-volume-device.txt" || true; fi
+ls /sys/bus/pci/drivers/sdhci-pci 2>/dev/null > "$REPORT/sdhci-pci-bindings.txt" || true
 ls /sys/class/thermal 2>/dev/null > "$REPORT/thermal-zones.txt" || true
 lsmod 2>/dev/null > "$REPORT/modules.txt" || true
 rfkill list 2>/dev/null > "$REPORT/rfkill.txt" || true
