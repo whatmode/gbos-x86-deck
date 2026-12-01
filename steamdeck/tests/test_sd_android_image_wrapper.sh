@@ -13,6 +13,14 @@ grep -q 'super.img' "$S"
 grep -q 'Refusing to overwrite' "$S"
 grep -q 'realpath -m' "$S"
 grep -q 'Refusing unsafe output directory' "$S"
+if sh "$S" /dev/gbos-sd-image-test-output >/dev/null 2>&1; then
+  echo "FAIL: wrapper accepted /dev output" >&2
+  exit 1
+fi
+if sh "$S" / >/dev/null 2>&1; then
+  echo "FAIL: wrapper accepted filesystem root output" >&2
+  exit 1
+fi
 grep -qi 'not boot-tested on physical Steam Deck' "$S"
 G="$ROOT/steamdeck/build_sd_image.sh"
 grep -q 'GBOS_SD_SYSTEMD_EXPERIMENT' "$G"
