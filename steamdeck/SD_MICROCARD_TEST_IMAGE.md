@@ -37,3 +37,15 @@ The removable UEFI boot path launches the Deck kernel with its embedded stage0 i
 6. Capture boot logs and validate display, input, Wi-Fi/BT, audio, suspend, power and thermals. On the booted GBOS system, run `sh steamdeck/collect_sd_boot_report.sh` (or copy the script to the device) to collect a filtered diagnostic bundle. It excludes userdata and logcat and redacts MAC-like strings; review before sharing.
 
 **This image is not installer-enabled and is intended for live testing only.** It is not yet physically boot-tested on a Deck LCD. Do not install to the SteamOS internal drive. A successful build or static check is not a hardware boot pass.
+
+
+## Automated self-hosted build
+
+A manual workflow is available at `.github/workflows/steamdeck-sd-image-build.yml`. It requires a configured Linux x86_64 self-hosted Actions runner with Docker, mtools, sgdisk and the other preflight tools. This is intentional: the private/ignored GBOS payload is not present in the Git checkout or hosted CI.
+
+Prepare a persistent payload directory (default `/opt/gbos86-deck-payload`) with:
+- `usb/`: Deck-profile kernel at `out/BOOTX64.EFI`, matching modules, firmware and payload files.
+- `super.img` and `super.layout`: built Android dynamic-partition image and layout.
+- `build/dl/steamdeck-firmware-report.tsv`: fresh firmware report corresponding to the Deck module build.
+
+Trigger **Steam Deck LCD microSD image build** from Actions, select `port/steamdeck-lcd`, and use the payload directory input. The workflow runs preflight, builds and verifies the image, then uploads the image, checksum and manifest as a 7-day artifact. It requires a self-hosted runner; it is not executed by the regular host-tests workflow.
