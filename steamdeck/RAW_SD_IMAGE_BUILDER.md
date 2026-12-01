@@ -20,7 +20,7 @@ sudo apt-get install -y parted gdisk util-linux dosfstools e2fsprogs rsync grub-
 ## Build
 
 ```sh
-GBOS_SD_SYSTEMD_EXPERIMENT=1 sh steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR dist/generic-systemd-deck.img 8192
+GBOS_SD_SYSTEMD_EXPERIMENT=1 bash steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR dist/generic-systemd-deck.img 8192
 ```
 
 The script requires sudo for loop devices, formatting and mounts. It creates a file only, never writes to a selected physical disk. It refuses an existing output file; intentionally remove/rename the old artifact first. An explicit `GBOS_SD_SYSTEMD_EXPERIMENT=1` opt-in is mandatory so this experimental Android-incompatible builder is not mistaken for the GBOS release path. After a successful build it writes `IMAGE.sha256`. Run the read-only structural verifier after packaging:
