@@ -29,7 +29,7 @@ The manual build workflow expects a persistent payload directory (default `/opt/
 - `super.img` and `super.layout`
 - `build/dl/steamdeck-firmware-report.tsv` corresponding to that module build
 
-## Release gates still open
+## Architecture note\n\nThe firstboot ext4 resize and zram units/scripts added during the generic systemd experiment are not used by the GBOS86 Android-stage0 SD image. The Android SD test layout is EFI + FAT32 GBOS payload; it does not have a Linux ext4 root partition. Do not claim those services are installed in or required by the Android image.\n\n## Release gates still open
 
 1. Run `steamdeck/setup_sd_build_runner.sh --check` on the configured runner.
 2. Stage the required payload under the configured payload directory.
