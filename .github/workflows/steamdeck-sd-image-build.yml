@@ -1,0 +1,59 @@
+name: Steam Deck LCD microSD image build
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload_root:
+        description: Persistent self-hosted runner payload directory (contains usb/ and super.img + super.layout)
+        required: true
+        type: string
+        default: /opt/gbos86-deck-payload
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steamdeck-sd-image-build
+  cancel-in-progress: false
+
+jobs:
+  build-image:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 180
+    env:
+      PAYLOAD_ROOT: ${{ inputs.payload_root }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify persistent Deck payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$PAYLOAD_ROOT/usb/out/BOOTX64.EFI"
+          test -d "$PAYLOAD_ROOT/usb/modules"
+          test -d "$PAYLOAD_ROOT/usb/firmware"
+          test -f "$PAYLOAD_ROOT/super.img"
+          test -f "$PAYLOAD_ROOT/super.layout"
+          mkdir -p build
+          cp --reflink=auto "$PAYLOAD_ROOT/super.img" build/super.img
+          cp "$PAYLOAD_ROOT/super.layout" build/super.layout
+      - name: Preflight image inputs and storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          GBOS_USB_SOURCE="$PAYLOAD_ROOT/usb" sh steamdeck/sd_image_preflight.sh dist
+      - name: Build and verify raw microSD image
+        shell: bash
+        run: |
+          set -euo pipefail
+          GBOS_USB_SOURCE="$PAYLOAD_ROOT/usb" sh steamdeck/make_sd_test_image.sh dist
+      - name: Upload image, checksum and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: gbos86-steamdeck-lcd-microsd-image
+          path: |
+            dist/gbOS86-decklcd-sdtest-*.img
+            dist/gbOS86-decklcd-sdtest-*.img.sha256
+            dist/gbOS86-decklcd-sdtest-*.img.manifest.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
