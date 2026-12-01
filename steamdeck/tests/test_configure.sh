@@ -24,6 +24,8 @@ grep -qx 'CONFIG_CRYPTO_DEV_SP_PSP=y' "$tmp/out.config"
 grep -qx 'CONFIG_I2C_DESIGNWARE_AMDPSP=y' "$tmp/out.config"
 grep -qx 'CONFIG_CRYPTO_DEV_CCP=y' "$tmp/out.config"
 grep -qx 'CONFIG_BT_HCIBTUSB_RTL=y' "$tmp/out.config"
+grep -qx 'CONFIG_ZRAM=m' "$tmp/out.config"
+grep -qx 'CONFIG_ZSTD_COMPRESS=y' "$tmp/out.config"
 # The overlay alone is not a resolved config: the selected dependencies only appear after olddefconfig, and --check
 # must refuse a config where they are missing.
 if python3 "$ROOT/kernel/configure_steamdeck.py" --check "$tmp/out.config" >"$tmp/unresolved.txt" 2>&1; then
@@ -91,5 +93,7 @@ grep -qx 'CONFIG_PM=y' "$tmp/out.config"
 grep -qx 'CONFIG_PM_SLEEP=y' "$tmp/out.config"
 grep -qx 'CONFIG_SUSPEND=y' "$tmp/out.config"
 grep -qx 'CONFIG_FW_LOADER=y' "$tmp/out.config"
+grep -qx 'CONFIG_ZRAM=m' "$tmp/out.config"
+grep -qx 'CONFIG_ZSTD_COMPRESS=y' "$tmp/out.config"
 grep -qx 'CONFIG_LOCALVERSION="-gbos-decklcd"' "$tmp/out.config"
 echo "PASS: Deck config overlay preserves unrelated settings and applies driver requests"
