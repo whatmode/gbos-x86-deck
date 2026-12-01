@@ -5,6 +5,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 OUT=${1:-$ROOT/dist}
 mkdir -p "$OUT"
+sh "$ROOT/steamdeck/sd_image_preflight.sh" "$OUT"
 TMP=$(mktemp -d "$OUT/.deck-sd-build.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 sh "$ROOT/steamdeck/make_usb_test_image.sh" "$TMP"
