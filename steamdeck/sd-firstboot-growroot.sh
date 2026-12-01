@@ -1,7 +1,8 @@
 #!/bin/sh
 # Idempotent first-boot expansion for root-on-microSD ext4. Does not touch other disks.
 set -eu
-[ -f /etc/gbos-sd-image ] || { echo "SD image marker missing; refusing resize" >&2; exit 1; }
+MARKER=${GBOS_SD_IMAGE_MARKER:-/etc/gbos-sd-image}
+[ -f "$MARKER" ] || { echo "SD image marker missing; refusing resize" >&2; exit 1; }
 ROOT_SRC=$(findmnt -n -o SOURCE /)
 ROOT_FS=$(findmnt -n -o FSTYPE /)
 [ "$ROOT_FS" = ext4 ] || { echo "Expected ext4 root, got $ROOT_FS" >&2; exit 1; }
