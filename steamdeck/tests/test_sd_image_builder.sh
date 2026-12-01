@@ -2,7 +2,7 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 SCRIPT="$ROOT/steamdeck/build_sd_image.sh"
-sh -n "$SCRIPT" 2>/dev/null || bash -n "$SCRIPT"
+bash -n "$SCRIPT"
 # Safety gates: only regular-file outputs, refuse existing images, require real rootfs and boot artifacts.
 grep -q 'case "$OUT" in /dev/' "$SCRIPT"
 grep -q '\[ ! -b "$OUT" \]' "$SCRIPT"
