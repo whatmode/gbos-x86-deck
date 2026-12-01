@@ -28,7 +28,7 @@ Deck's internal storage during early testing; use a USB boot test image and pres
 - [ ] Run the image builder with actual Deck kernel + GBOS payload and inspect `.img`
 - [ ] Boot microSD image on physical LCD Deck and validate hardware
 
-## Release tracking\n\nSee [`SD_RELEASE_STATUS.md`](SD_RELEASE_STATUS.md) for current payload gaps, CI evidence and release gates.\n\n## Known LCD hardware targets
+## Release tracking\n\nSee [`SD_RELEASE_STATUS.md`](SD_RELEASE_STATUS.md) for current payload gaps, CI evidence and release gates.\nThe physical test procedure is in [`SD_HARDWARE_ACCEPTANCE.md`](SD_HARDWARE_ACCEPTANCE.md).\n\n## Known LCD hardware targets
 
 The following IDs are reference targets from Linux hardware documentation, not observations from this user's Deck:
 - GPU: AMD Van Gogh / custom RDNA 2, PCI `1002:163f`
