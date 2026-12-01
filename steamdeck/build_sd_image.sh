@@ -1,10 +1,10 @@
 #!/bin/bash
-# File-only GPT image builder for Steam Deck LCD SD test releases.
+# EXPERIMENTAL generic systemd-rootfs image builder. Not the GBOS86 Android image architecture.\n# File-only GPT image builder for generic Steam Deck LCD SD experiments.
 # Usage: steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR OUTPUT.img [SIZE_MIB]
 set -Eeuo pipefail
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 if [ "$#" -lt 3 ]; then echo "Usage: $0 ROOTFS_DIR BOOT_FILES_DIR OUTPUT.img [SIZE_MIB]" >&2; exit 2; fi
-ROOTFS=$1
+[ "${GBOS_SD_SYSTEMD_EXPERIMENT:-0}" = 1 ] || { echo "This systemd-rootfs image builder is experimental and is not GBOS86 Android. Set GBOS_SD_SYSTEMD_EXPERIMENT=1 to opt in." >&2; exit 2; }\nROOTFS=$1
 BOOT_FILES=$2
 OUT=$3
 SIZE_MIB=8192
@@ -92,7 +92,7 @@ GRUB
 sudo grub-install --target=x86_64-efi --efi-directory="$MNT_ESP" --boot-directory="$MNT_ESP/boot" --removable --no-nvram --recheck
 [ -f "$MNT_ESP/EFI/BOOT/BOOTX64.EFI" ] || die "EFI fallback path missing"
 sudo tee "$MNT_ROOT/etc/gbos-sd-image-release" >/dev/null <<MANIFEST
-GBOS Steam Deck LCD SD test image
+EXPERIMENTAL systemd-rootfs image (not GBOS86 Android)
 Root PARTUUID: $ROOT_PARTUUID
 EFI PARTUUID: $ESP_PARTUUID
 EFI UUID: $ESP_UUID
