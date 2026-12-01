@@ -43,7 +43,7 @@ The removable UEFI boot path launches the Deck kernel with its embedded stage0 i
 
 A manual workflow is available at `.github/workflows/steamdeck-sd-image-build.yml`. It requires a configured Linux x86_64 self-hosted Actions runner with Docker, mtools, sgdisk and the other preflight tools. This is intentional: the private/ignored GBOS payload is not present in the Git checkout or hosted CI.
 
-Prepare a persistent payload directory (default `/opt/gbos86-deck-payload`) with:
+Prepare a persistent payload directory (default `/opt/gbos86-deck-payload`) with. Check or install runner host tools using `sh steamdeck/setup_sd_build_runner.sh --check` or, on a Debian/Ubuntu runner as root, `sudo bash steamdeck/setup_sd_build_runner.sh --install`. This helper does not add users to the Docker group (which is root-equivalent); configure Docker access securely for your runner. Payload directory structure:
 - `usb/`: Deck-profile kernel at `out/BOOTX64.EFI`, matching modules, firmware and payload files.
 - `super.img` and `super.layout`: built Android dynamic-partition image and layout.
 - `build/dl/steamdeck-firmware-report.tsv`: fresh firmware report corresponding to the Deck module build.
