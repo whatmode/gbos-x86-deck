@@ -1,6 +1,6 @@
-# Raw Steam Deck LCD microSD image builder
+# Experimental generic systemd-rootfs image builder — NOT GBOS86 Android
 
-The builder creates a raw file with GPT, a 512 MiB FAT32 ESP, and an ext4 root partition. It does not flash a disk or write to a block-device output. The script refuses output paths under /dev, block devices, and pre-existing files.
+The experimental builder creates a raw file with GPT, a 512 MiB FAT32 ESP, and an ext4 systemd root partition. It is a generic Linux experiment, not a GBOS86 Android image. Use the Android stage0 image path in `steamdeck/SD_MICROCARD_TEST_IMAGE.md` for the intended GBOS microSD test. It does not flash a disk or write to a block-device output. The script refuses output paths under /dev, block devices, and pre-existing files.
 
 ## Build-host packages (Debian/Ubuntu)
 
@@ -20,10 +20,10 @@ sudo apt-get install -y parted gdisk util-linux dosfstools e2fsprogs rsync grub-
 ## Build
 
 ```sh
-sh steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR dist/gbos-deck-lcd.img 8192
+GBOS_SD_SYSTEMD_EXPERIMENT=1 sh steamdeck/build_sd_image.sh ROOTFS_DIR BOOT_FILES_DIR dist/generic-systemd-deck.img 8192
 ```
 
-The script requires sudo for loop devices, formatting and mounts. It creates a file only, never writes to a selected physical disk. It refuses an existing output file; intentionally remove/rename the old artifact first. After a successful build it writes `IMAGE.sha256`. Run the read-only structural verifier after packaging:
+The script requires sudo for loop devices, formatting and mounts. It creates a file only, never writes to a selected physical disk. It refuses an existing output file; intentionally remove/rename the old artifact first. An explicit `GBOS_SD_SYSTEMD_EXPERIMENT=1` opt-in is mandatory so this experimental Android-incompatible builder is not mistaken for the GBOS release path. After a successful build it writes `IMAGE.sha256`. Run the read-only structural verifier after packaging:
 
 ```sh
 sh steamdeck/verify_sd_image.sh dist/gbos-deck-lcd.img
