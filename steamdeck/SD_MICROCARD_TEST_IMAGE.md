@@ -19,7 +19,7 @@ This checks the Deck kernel/module/firmware audit, Android super-image inputs, h
 The script:
 - Uses `steamdeck/make_usb_test_image.sh` (Deck kernel/profile, firmware and module checks; excludes the installer).
 - Builds the existing standard GPT layout: partition 1 is the EFI FAT32 volume (starts at sector 2048; 256 MiB), partition 2 is the GBOS FAT32 live payload (label GBOS; starts at sector 526336; 6 GiB).
-- Verifies the EFI fallback file at `EFI/BOOT/BOOTX64.EFI`.
+- Runs the read-only post-build verifier (`steamdeck/verify_sd_android_image.sh`) on the final artifact.\n- Verifies the EFI fallback file at `EFI/BOOT/BOOTX64.EFI`.
 - Verifies the payload volume contains `gbos/gbos.cfg` with `BOOT_FROM=stick` and `MODE=ask`, has the Android `super.img`, and does not contain the internal installer.
 - Writes a dated SD-test image and SHA-256 checksum without overwriting an existing same-date output.
 
