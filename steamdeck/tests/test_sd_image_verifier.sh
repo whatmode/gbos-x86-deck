@@ -2,7 +2,7 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/../.." && pwd)
 V="$ROOT/steamdeck/verify_sd_image.sh"
-sh -n "$V" 2>/dev/null || bash -n "$V"
+bash -n "$V"
 grep -q 'losetup --find --show --partscan --read-only' "$V"
 grep -q 'mount -o ro' "$V"
 grep -q 'mount -o ro,noload' "$V"
