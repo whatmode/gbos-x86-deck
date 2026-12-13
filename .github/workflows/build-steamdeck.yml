@@ -1,0 +1,63 @@
+name: Build gbOS86 Steam Deck Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_type:
+        description: Image type (looper or standard)
+        required: true
+        default: looper
+        type: choice
+        options:
+          - looper
+          - standard
+  push:
+    branches:
+      - steamdeck-support
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/share/swift
+          df -h
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build gbos-kbuild Docker image
+        run: docker build --platform linux/amd64 -t gbos-kbuild kernel/docker
+
+      - name: Fetch kernel sources
+        run: sh kernel/fetch_kernel_sources.sh
+
+      - name: Build Steam Deck kernel and modules
+        run: CLANG_DIR=/build/inputs/clang-r584948b sh kernel/build_kernel.sh
+
+      - name: Build RADV Android Vulkan HAL
+        run: |
+          sh tools/radv-android/build.sh
+          cp build/radv/vulkan.radv.so usb/patched/vulkan.radv.so
+
+      - name: Build gbOS86 image
+        run: |
+          if [ "${{ inputs.image_type || 'looper' }}" = "standard" ]; then
+            ./build.sh --yes --standard
+          else
+            ./build.sh --yes --looper --data-size 64
+          fi
+
+      - name: Compress image
+        run: |
+          ls -lh dist/
+          xz -T0 -3 dist/*.img
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gbos86-steamdeck-image
+          path: dist/*.img.xz
+          retention-days: 14
