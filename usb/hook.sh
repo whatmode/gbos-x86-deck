@@ -907,6 +907,11 @@ fi
   else
     SURFACESTART="# gbos: no DMI-approved camera bridge or Surface sleep guard"
   fi
+if grep -qE 'Jupiter|Galileo' /sys/class/dmi/id/product_name 2>/dev/null || grep -qi 'Vendor=2808 Product=1015' /proc/bus/input/devices 2>/dev/null; then
+  STEAMDECK_TOUCH_START="    start gbos_steamdeck_touch_idc"
+else
+STEAMDECK_TOUCH_START="    # gbos: not Steam Deck"
+fi
   IDCRC=
   if [ "${TOUCHPAD_FLICK:-1}" != 0 ]; then
     for tp in $(gbos_touchpads); do
@@ -1113,6 +1118,7 @@ $GBOS_KVM_TRACE_STOP
     write /sys/devices/system/cpu/cpu3/cpufreq/scaling_governor performance
     $TRUSTYSTOP
 $SKIPSETUP_START
+$STEAMDECK_TOUCH_START
     start gbos_optimize
     start gbos_sensordiag
 $GBOS_TABLET_MODE_START
@@ -1261,6 +1267,14 @@ service gbos_devname /system/bin/sh -c "sleep 15; [ -n '$DEVICE_MODEL' ] && sett
     oneshot
     disabled
 
+# Steam Deck LCD/OLED touchscreen (FTS3528:00 2808:1015): mark internal and orientationAware for portrait-mounted eDP panel.
+service gbos_steamdeck_touch_idc /system/bin/sh -c "mkdir -p /data/system/devices/idc && echo 'device.internal = 1' > /data/system/devices/idc/Vendor_2808_Product_1015.idc && echo 'touch.deviceType = touchScreen' >> /data/system/devices/idc/Vendor_2808_Product_1015.idc && echo 'touch.orientationAware = 1' >> /data/system/devices/idc/Vendor_2808_Product_1015.idc && chown system:system /data/system/devices/idc/Vendor_2808_Product_1015.idc && chmod 0644 /data/system/devices/idc/Vendor_2808_Product_1015.idc"
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
 # Software Gatekeeper (gatekeeper/soft_gk.c) in place of the Trusty one, which never answers.
 service gbos_soft_gk /postinstall/gbos/soft_gk
     class hal
@@ -1388,6 +1402,23 @@ DROP='^ro.boot.hypervisor.protected_vm.supported=|^ro.surface_flinger.has_wide_c
 # which is what debugging the colour pipeline needs; DRMHWC_VERBOSE=1 in gbos.cfg keeps the vendor level.
 [ "${DRMHWC_VERBOSE:-0}" != 1 ] && DROP="$DROP|^log.tag.drmhwc=|^persist.log.tag.drmhwc="
 [ -n "$DENSITY" ] && DROP="$DROP|^ro.sf.lcd_density="
+_DISP_ORIENT=
+case "${DISPLAY_ORIENTATION:-auto}" in
+  0|90|180|270) _DISP_ORIENT="$DISPLAY_ORIENTATION" ;;
+  auto|'')
+    _sd_prod=$(cat /sys/class/dmi/id/product_name 2>/dev/null | tr -d '\000\r\n')
+    case "$_sd_prod" in
+      Jupiter|Galileo) _DISP_ORIENT=90 ;;
+      *)
+        for _m in /sys/class/drm/card*-eDP-*/modes; do
+          [ -f "$_m" ] || continue
+          if head -n 1 "$_m" 2>/dev/null | grep -qx '800x1280'; then _DISP_ORIENT=90; break; fi
+        done
+        ;;
+    esac
+    ;;
+esac
+[ -n "$_DISP_ORIENT" ] && DROP="$DROP|^ro.surface_flinger.primary_display_orientation="
 [ -n "$DEVICE_MODEL" ] && DROP="$DROP|^ro.product.model=|^ro.product.vendor.model=|^ro.product.marketname=|^ro.product.vendor.marketname="
 { grep -v -E "$DROP" /new/vendor/build.prop
   echo "ro.surface_flinger.has_wide_color_display=false"
@@ -1457,6 +1488,7 @@ DROP='^ro.boot.hypervisor.protected_vm.supported=|^ro.surface_flinger.has_wide_c
     echo "debug.sf.rounded_corner_opaque_optimization=true"
   fi
   if [ -n "$DENSITY" ]; then echo "ro.sf.lcd_density=$DENSITY"; fi
+  if [ -n "$_DISP_ORIENT" ]; then echo "ro.surface_flinger.primary_display_orientation=ORIENTATION_$_DISP_ORIENT"; fi
   if [ -n "$DEVICE_MODEL" ]; then
     echo "ro.product.model=$DEVICE_MODEL"
     echo "ro.product.vendor.model=$DEVICE_MODEL"
@@ -1759,6 +1791,11 @@ if [ -f $G/audio/gbos-hda-pch/audio_config.xml ]; then
         cp $G/audio/audio_config_surface_laptop_7.xml /tmp/gbos-audio/$AC/audio_config.xml \
           && log "hook: audio audio_config for the Surface Laptop 7 installed"
       fi
+    fi
+    if [ "$CID" = acp5x ] && [ -f $G/audio/mixer_paths_steamdeck_jupiter.xml ] \
+       && grep -qi 'Jupiter' /sys/class/dmi/id/product_name 2>/dev/null; then
+      cp $G/audio/mixer_paths_steamdeck_jupiter.xml /tmp/gbos-audio/$AC/mixer_paths.xml
+      log "hook: audio: using Steam Deck Jupiter acp5x mixer_paths"
     fi
     if [ "$CID" = sofsoundwire ] && [ -f $G/audio/mixer_paths_latitude_7320.xml ] \
        && grep -qi 'Latitude 7320 Detachable' /sys/class/dmi/id/product_name 2>/dev/null \
