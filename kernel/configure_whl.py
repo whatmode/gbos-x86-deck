@@ -134,6 +134,12 @@ _m('DELL_LAPTOP', 'DELL_WMI', 'DELL_SMBIOS', 'DELL_WMI_DESCRIPTOR', 'THINKPAD_AC
 # has not been compiled with CONFIG_AMD_PMC", ~40% battery overnight; issue 51). Binds by ACPI id (AMDI0005..) through coldplug.
 # AMD_PMF is left out: it needs AMDTEE + AMD_SFH_HID and is not required for S0i3.
 _m('AMD_PMC')
+# Steam Deck (Valve Jupiter / Galileo, AMD Van Gogh): AMDGPU graphics, Valve HID controller, platform EC/hwmon/extcon/LEDs,
+# ambient light sensor, and ACP5x audio (NAU8821 + MAX98388 on LCD, CS35L41 on OLED).
+_m('DRM_AMDGPU', 'HID_STEAM', 'MFD_STEAMDECK', 'SENSORS_STEAMDECK', 'EXTCON_STEAMDECK', 'LEDS_STEAMDECK', 'LTRF216A',
+   'SPI_AMD', 'SND_SOC_AMD_ACP5x', 'SND_SOC_AMD_VANGOGH_MACH', 'SND_SOC_NAU8821', 'SND_SOC_MAX98388',
+'SND_SOC_CS35L41_SPI', 'SND_SOC_CS35L41_I2C')
+_y('STEAM_FF')
 # Storage / card reader / webcam / ethernet
 _y('MMC', 'USB_VIDEO_CLASS')
 _m('MMC_SDHCI', 'MMC_SDHCI_PCI', 'MMC_REALTEK_PCI', 'MISC_RTSX_PCI', 'MISC_RTSX_USB', 'R8169', 'E1000E', 'IGC',
