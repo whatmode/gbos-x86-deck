@@ -1,0 +1,43 @@
+<mixer>
+  <ctl name="ADC Phase Switch" value="1" />
+<ctl name="Left PCM Source" value="DSP" />
+<ctl name="Right PCM Source" value="DSP" />
+<ctl name="Digital PCM Volume" value="180" />
+<ctl name="Analog PCM Volume" value="100" />
+<ctl name="Headphone Switch" value="0" />
+<ctl name="Int Mic Switch" value="1" />
+<ctl name="DMIC Enable Switch" value="1" />
+<ctl name="Headset Mic Switch" value="0" />
+
+<path name="speaker">
+  <ctl name="Headphone Switch" value="0" />
+<ctl name="Left DSP RX1 Source" value="ASPRX1" />
+<ctl name="Right DSP RX1 Source" value="ASPRX2" />
+<ctl name="Left DSP RX2 Source" value="ASPRX1" />
+<ctl name="Right DSP RX2 Source" value="ASPRX2" />
+<ctl name="Left DSP1 Preload Switch" value="1" />
+<ctl name="Right DSP1 Preload Switch" value="1" />
+  ></path>
+  
+<path name="headphone">
+  <ctl name="Left DSP RX1 Source" value="Zero" />
+<ctl name="Right DSP RX1 Source" value="Zero" />
+<ctl name="Left DSP RX2 Source" value="Zero" />
+<ctl name="Right DSP RX2 Source" value="Zero" />
+<ctl name="Left DSP1 Preload Switch" value="0" />
+<ctl name="Right DSP1 Preload Switch" value="0" />
+<ctl name="Headphone Switch" value="1" />
+</path>
+
+<path name="internal-mic">
+  <ctl name="Headset Mic Switch" value="0" />
+<ctl name="Int Mic Switch" value="1" />
+<ctl name="DMIC Enable Switch" value="1" />
+</path>
+
+<path name="headset-mic">
+  <ctl name="Int Mic Switch" value="0" />
+<ctl name="DMIC Enable Switch" value="0" />
+<ctl name="Headset Mic Switch" value="1" />
+</path>
+</mixer>
